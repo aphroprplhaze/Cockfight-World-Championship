@@ -1098,33 +1098,187 @@ function selectScreen51(t){
 
 let pick=0,f=roster[0],begin=0,ac
 const menu=document.querySelector('nav'),extra=document.querySelector('#extra')
-let muted=false,stepNo=0,nextNote=0,lastTheme=''
+let muted=false
 const sound=document.createElement('button')
 sound.className='sound'
 sound.textContent='♫ Sound on'
 document.querySelector('main').append(sound)
 function unlock(){if(!ac&&window.AudioContext)ac=new AudioContext();if(ac&&ac.state==='suspended')ac.resume()}
-sound.onclick=()=>{muted=!muted;sound.textContent=muted?'♫ Sound off':'♫ Sound on'}
+sound.onclick=()=>{muted=!muted;schedule56();sound.textContent=muted?'♫ Sound off':'♫ Sound on'}
 window.addEventListener('pointerdown',unlock)
 window.addEventListener('keydown',unlock)
-setInterval(()=>{
-if(!ac||muted||state==='intro'||document.hidden)return
-let theme=state==='rpg'&&((page==='story34'&&phase34===7)||(page==='story38'&&line38>=end38))?'forest':state==='rpg'&&page==='story'&&story[line][3]===5&&story[line][4]!=='rain'?'sun':state==='rpg'&&page==='film'?([0,2,10].includes(reel)?'fight':[1,4,8,11].includes(reel)?'rain':[5,7,9].includes(reel)?'sun':'home'):state==='live'?(A.asc?'sun':'fight'):state==='rpg'&&page==='story'&&[15,16,17].includes(story[line][0])?'fight':state==='rpg'&&page==='story'&&[3,4,5,6,7,12,13].includes(story[line][0])?'rain':page==='drill'?'fight':page==='ending'?'sun':'home'
-if(theme!==lastTheme){nextNote=0;stepNo=0;lastTheme=theme}
-if(ac.currentTime<nextNote)return
-let [rate,roots,notes]={
-forest:[.5,[38,37,34,33],[0,12,19,13,0,7,18,12]],
-home:[.24,[48,45,41,43],[12,16,19,23,21,19,16,7]],
-rain:[.41,[45,41,48,43],[19,15,12,7,0,12,15,0]],
-fight:[.16,[40,36,43,38],[12,7,15,7,19,15,22,7]],
-sun:[.14,[48,43,45,41],[12,16,19,24,28,26,24,19]]}[theme]
-let root=roots[Math.floor(stepNo/8)%4],note=notes[stepNo%8]
-function play(m,d,v){tone(440*2**((m-69)/12),0,d,v)}
-if(stepNo%4===0)play(root,rate*5,.074)
-if(note)play(root+note,rate*2,.046)
-if(stepNo%8===4)play(root+7,rate*4,.035)
-stepNo++;nextNote=ac.currentTime+rate
-},24)
+// Each measure has sixteen ticks. Chords are scale degrees, hooks are one bar each.
+// A dash sustains a note and a dot leaves a rest.
+const themes56={
+ // BPM, tonic, mode, percussion, progression, lead phrases
+ opening:[144,38,'minor',3,'05640564',['7--47-9-a---9-7-','b--a9-7-6---4---','4.477.9.a--b-a9-','b-a-9-7-4---6---']],
+ stadium:[132,40,'minor',2,'05630346',['4--27--.4--2-1--','0---2.4.6--5-4--','7-9-a--.b-a-9-7-','6---4--.1-2-4---']],
+ road:[126,38,'major',2,'04535234',['2-4-7--.6-4-2---','5--4742-1---.2--','9--87-4-5--4-2--','3-5-7--.8---6-4-']],
+ heart:[106,43,'major',1,'03540314',['4---2--.0---1-2-','5-----4-2---1---','7---6-4-5---4-2-','3---2--.1-------']],
+ danger:[142,38,'minor',2,'00510064',['0..00.1.2--.1...','5--4..2.1---....','4.0.4.0.5---4-2-','3-2-1---.0.1.4..']],
+ forest:[112,38,'dark',1,'01056010',['7.....8.7---4...','5---.4..1-----..','0...1...4--.5-4-','3-1-0.......1...']],
+ spirit:[118,40,'minor',1,'05360456',['b---9---7-----4-','5-7-a-----9-7---','4---7-9-b---c-b-','a-----7-6---4---']],
+ training:[150,41,'minor',2,'03650564',['0.2.4--.7.4.2.4.','6--.4.2.5--.4.2.','7-7.9-a.7-4-2.4.','6.6.8.6.4---2-1-']],
+ fight:[158,40,'minor',3,'05630564',['7-7.4.7.9--a-97-','6--.4-2-3-5-7---','b--a9-7-4.7.9-a-','8--76-4-1-2-4---']],
+ boss:[166,38,'dark',3,'01060451',['7.07.08.7-4-1-0-','4--.1-0.6--8-76-','7-8-b-8-7--.4.3.','5-4-3-1-0---1---']],
+ diego:[180,37,'dark',4,'00150610',['0.7.0.78.7.4.10.','1-4-8--7a-9-8-5-','b-7.b-7.c-b-8-7-','8-7-4-1-0.1.4.7.']],
+ rise:[168,38,'minor',4,'03560564',['0.2.4.7.9.a.b---','c---b-a-9-7-6-4-','7.9.a.b.c-b-a-9-','8--76-4-7-------']],
+ glory:[144,43,'major',3,'03405340',['0-2-4-7---9-7-5-','6.6.8--.7-------','9---7-4-5--7-a--','8-6-4-1-7-------']]
+}
+// Kick and snare placements in sixteenths. The forest uses a heartbeat,
+ // training a four-on-the-floor pulse, and Diego shifts to double kicks.
+const beats56={
+ opening:[[0,3,6,8,10],[4,12]], stadium:[[0,6,8,11],[4,12]],
+ road:[[0,3,8,10],[4,12]], heart:[[0,8],[12]],
+ danger:[[0,2,8,11],[4,12]], forest:[[0,2,10],[8]],
+ spirit:[[0,6,12],[8]], training:[[0,4,8,12],[4,12]],
+ fight:[[0,3,6,8,10,14],[4,12]], boss:[[0,2,6,10,11],[8,14]],
+ diego:[[0,2,6,8,10,14],[4,12]], rise:[[0,3,6,9,12],[4,12]],
+ glory:[[0,6,8,11],[4,12,15]]
+}
+function cue56(){
+ if(state==='intro')return 'opening'
+ if(state==='rise')return 'rise'
+ if(state==='live')return duel40?'diego':A.asc?'rise':rex38||eagle42||trial37>1||trial34===3||bout36===2?'boss':'fight'
+ if(state==='podium'||state==='champ'||state==='next')return 'glory'
+ if(state==='round'||state==='retry')return 'danger'
+ if(state!=='rpg')return 'stadium'
+ switch(page){
+  case 'barn':case 'drill':return 'training'
+  case 'story':{
+   const [,,,part,key]=story[line]
+   if(part===5)return 'training'
+   if(part===2||['crash','fire','jump'].includes(key))return 'danger'
+   return part===3?'spirit':'heart'
+  }
+  case 'story30':return part30?'stadium':'heart'
+  case 'story31':return seq31?'stadium':'road'
+  case 'film':return reel===1?'heart':'danger'
+  case 'story34':return phase34===7?'forest':phase34>=3?'boss':phase34===2?'road':'training'
+  case 'story35':return line35<4?'road':line35>=17?'spirit':'danger'
+  case 'story36':return part36===0?'heart':part36===5?'boss':'stadium'
+  case 'story37':return line37<23?'spirit':'glory'
+  case 'story38':return line38>=end38?'forest':line38===29||line38===30?'boss':line38<9?'road':'spirit'
+  case 'story40':return line40<8?'heart':line40<37?'danger':'boss'
+  case 'story41':return line41<12?'heart':'forest'
+  case 'story42':return !line42||line42===20?'glory':'danger'
+  default:return 'road'
+ }
+}
+function band56(ctx,destination){
+ const noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
+ const data=noise.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ const mix=ctx.createGain(),echo=ctx.createDelay(),wet=ctx.createGain()
+ mix.gain.value=.72;mix.connect(destination)
+ echo.delayTime.value=.235;wet.gain.value=.17;echo.connect(wet).connect(mix)
+ const waves={}
+ for(const [name,partials] of Object.entries({
+  horn:[1,.67,.36,.25,.15,.12,.08,.04],bass:[1,.53,.28,.17,.14,.05],
+  reed:[1,.18,.32,.05,.13,.03,.06],bell:[1,.33,.14,0,.09,0,.04]
+ })){
+  waves[name]=ctx.createPeriodicWave(new Float32Array(partials.length+1),Float32Array.from([0,...partials]))
+ }
+ function voice(source,t,len,vol,pan=0,attack=.004,tail=.05,send=false){
+  const env=ctx.createGain(),g=env.gain
+  g.setValueAtTime(0,t);g.linearRampToValueAtTime(vol,t+attack)
+  g.exponentialRampToValueAtTime(vol*.58,t+len);g.exponentialRampToValueAtTime(.0001,t+len+tail)
+  const out=pan?ctx.createStereoPanner():mix
+  if(pan){out.pan.value=pan;out.connect(mix)}
+  if(send)env.connect(echo)
+  env.connect(out)
+  source.start(t);source.stop(t+len+tail+.01)
+  return env
+ }
+ function note(m,t,len,vol,wave,pan=0,detune=0){
+  const o=ctx.createOscillator()
+  o.setPeriodicWave(waves[wave]);o.frequency.value=440*2**((m-69)/12);o.detune.value=detune
+  const lead=wave==='reed'||wave==='bell'
+  o.connect(voice(o,t,len,vol,pan,wave==='horn'?.026:.005,lead?.19:.055,lead))
+ }
+ function drum(t,hz,len,vol,pan=0){
+  const o=ctx.createOscillator()
+  o.frequency.setValueAtTime(hz*3.6,t);o.frequency.exponentialRampToValueAtTime(hz,t+.042)
+  o.frequency.exponentialRampToValueAtTime(hz*.8,t+len)
+  o.connect(voice(o,t,len*.23,vol,pan,.002,len*.77))
+ }
+ function hiss(t,hz,len,vol,pan){
+  const n=ctx.createBufferSource(),f=ctx.createBiquadFilter()
+  n.buffer=noise;f.type='highpass';f.frequency.value=hz
+  n.connect(f).connect(voice(n,t,.014,vol,pan,.001,len))
+ }
+ function tick(key,index,t,boost=false){
+  const [bpm,base,mode,drive,chords,hooks]=themes56[key]
+  const bar=Math.floor(index/16)%16,i=index%16,dt=15/bpm
+  const scale=mode==='major'?[0,2,4,5,7,9,11]:mode==='dark'?[0,1,3,5,7,8,10]:[0,2,3,5,7,8,10]
+  const pitch=d=>base+12*Math.floor(d/7)+scale[d%7]
+  const root=+chords[bar%8],strong=drive>=3,quiet=drive===1
+  const fill=bar%4===3&&i>=12
+  const surge=boost||bar>=8
+  // Kick, snare, rolling low toms and alternating cymbals.
+  const [kicks,snares]=beats56[key]
+  if(kicks.includes(i)||drive===4&&i%2===0&&surge)
+   drum(t,53,.27,quiet?.16:.32)
+  if(snares.includes(i)){
+   drum(t,177,.14,.15);hiss(t,1300,.17,.145,-.13)
+  }
+  if(i%2===0&&!quiet||i%4===2||strong&&fill)hiss(t,6800,i===14?.12:.045,i%4===2?.067:.036,.38)
+  if(!i&&bar%4===0)hiss(t,4100,.78,.095,-.36)
+  if(fill||i===3||i===11&&strong)drum(t,fill?164-(i-12)*26:107,.22,fill?.19:.105,(i%4-1.5)*.32)
+  // Staccato bass and sustained, spread brass chords.
+  if((quiet?i%4===0:i%2===0)||strong&&(i===3||i===11))
+   note(pitch(root)+(i===6||i===14?12:0),t,dt*(quiet?3:1.35),.155,'bass')
+  if(!i||i===8||strong&&i===6){
+   const len=dt*(quiet?7:strong?2.3:4)
+   note(pitch(root)+12,t,len,.073,'horn',-.52,-6)
+   note(pitch(root+2)+12,t,len,.061,'horn',.47,6)
+   note(pitch(root+4)+12,t,len,.055,'horn',.22)
+  }
+  if((strong||surge)&&i%2===1)
+   note(pitch(root+[0,4,2,4][(i>>1)%4])+12,t,dt*.8,.062,'horn',i%4===1?-.55:.55)
+  const phrase=hooks[bar%4],pos=i
+  const degree=parseInt(phrase[pos],16)
+  if(Number.isFinite(degree)){
+   let count=1
+   while(phrase[pos+count]==='-')count++
+   const midi=pitch(degree)+24
+   note(midi,t,dt*(count-.14),quiet?.085:.114,quiet?'bell':'reed',-.08)
+   if(surge||key==='opening')note(midi-12,t,dt*count,.07,'horn',.17,7)
+   if(bar%8>=4&&count>=2)note(pitch(degree+2)+12,t,dt*count,.06,'reed',.4)
+  }
+ }
+ return {mix,tick}
+}
+let bandState56
+function stop56(){
+ if(!bandState56)return
+ const {mix}=bandState56
+ mix.gain.setTargetAtTime(0,ac.currentTime,.024)
+ setTimeout(()=>mix.disconnect(),250)
+ bandState56=null
+}
+function schedule56(){
+ if(!ac||muted||document.hidden||ac.state!=='running'){stop56();return}
+ const key=cue56(),now=ac.currentTime
+ if(bandState56?.key!==key){
+  stop56()
+  bandState56={...band56(ac,ac.destination),key,next:now+.015,index:0}
+ }
+ const track=bandState56
+ const dialogue=state==='rpg'&&(page.startsWith('story')||page==='film')
+ const duck=now<fluteUntil56||state==='rise'
+ const level=duck ? .15 : dialogue ? .38 : .74
+ if(track.level!==level){track.mix.gain.setTargetAtTime(level,now,.06);track.level=level}
+ // Schedule against the audio clock so a busy animation frame cannot drag the beat.
+ if(track.next<now)track.next=now+.01
+ while(track.next<now+.12){
+  track.tick(key,track.index++,track.next,state==='live'&&(B.enraged||time<20))
+  track.next+=15/themes56[key][0]
+ }
+}
+let fluteUntil56=0
+setInterval(schedule56,25)
+document.addEventListener('visibilitychange',schedule56)
 function tone(freq,delay=0,len=.16,vol=.14){
 if(!ac||muted)return
 let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay
@@ -1156,25 +1310,17 @@ menu.hidden=extra.hidden=true
 if(!ac&&window.AudioContext)ac=new AudioContext()
 begin=performance.now()
 show('intro','SOUTH AMERICA TOUR   •   3 ARENAS','SKIP INTRO')
-;[98,147,196,294,392,494,587].forEach((n,i)=>tone(n,[0,.18,.36,.92,1.1,1.28,1.8][i],i===6?1:.4))
+
 }
 extra.onclick=()=>career?world():state==='select'?opening():choose()
 show('splash','PRESS SPACE OR TAP TO ENTER','PLAY OPENING ▶')
-let lastStrike=-1,beat=-1
+let lastStrike=-1
 function tour(s){
 const i=Math.floor(s/11),u=s%11
 const [city,country,venue,hue,sky]=[
 ['RIO DE JANEIRO','BRAZIL','ARENA DA BAÍA','#52ffbe','#ff9157'],
 ['SANTIAGO','CHILE','COLISEO ANDINO','#ff5164','#8276e9'],
 ['BUENOS AIRES','ARGENTINA','ARENA DEL SUR','#65dfff','#223d87']][i]
-let n=Math.floor(s*4)
-if(n!==beat){
-beat=n
-let root=[110,87.31,98][i]
-tone(root*[1,3,2,4,1,3,2,6,1,4,3,2,1,3,4,6][n%16],0,.22)
-if(n%4===0)tone(root/2,0,.55)
-if(u>=5&&n%2===0)tone(root*5,0,.35)
-}
 function zoom(z,x=480,y=240){c.translate(480,240);c.scale(z,z);c.translate(-x,-y)}
 function poly(k,...v){c.fillStyle=k;c.beginPath();for(let j=0;j<v.length;j+=2)c.lineTo(v[j],v[j+1]);c.closePath();c.fill()}
 setting([11,4,6][i],s*1000)
@@ -1289,7 +1435,7 @@ function front(t){
 let s=(t-begin)/1000,sel=state==='select',intro=state==='intro'
 if(intro&&s>=1.8){
 if(s<34.8)return tour(s-1.8)
-if(beat!==1000){beat=1000;tone(196,0,1);tone(392,.15,1);tone(587,.3,1.3)}
+
 s-=33
 }
 if(intro&&s>4.5){choose();return}
@@ -2301,6 +2447,7 @@ function shrine38(){
  scene38(Number.isInteger(i)&&i>=0&&i<script38.length?i:0)}
 function song38(){
  if(!ac||muted)return
+ fluteUntil56=ac.currentTime+3.4
  const notes=[659,784,880,988,880,784,659,587,659,784,880,1318]
  notes.forEach((hz,j)=>{
  let t=ac.currentTime+.23*j,d=j===11?1:.29
