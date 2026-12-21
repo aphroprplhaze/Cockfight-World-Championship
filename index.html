@@ -3508,7 +3508,7 @@ function prologue27(t){
  c.restore()
  if(board<.09&&landscape27.width)c.drawImage(landscape27,1052,384,166,45,162,438,182,50)
  }else{
- if(part===4)bg(3);else field49(t,true,90)
+ if(part===4)bg(3);else field49(t,true,k==='rain'?180*cut(s/dur):90)
  if(part===4){
  let a=k==='walk'?1-q(0,2.15):0,b=k==='hold'?q(0,1.24):0
  kid(225-a*485,397,181,a>0)
@@ -3528,9 +3528,10 @@ function prologue27(t){
  light(510,235,274,'#ffe49a6b');kid(333,396,212);smallBird(605,404,1.13,t)
  rect(501,111,198,38,'#180f2adc');label(hero.pet.toUpperCase(),600,139,24,gold)
  }else if(k==='run'||rain){
- let x=80+676*a
+ // Track the faster rooster with the scenery and leave room for its full stride.
+ let x=80+(rain?560:676)*a
  kid(x,374,171,true);dust(x-30,373)
- if(rain){let u=fighter(0);u.walk=true;c.save();c.translate(x+124+64*a,393);c.scale(.69,.69);c.translate(0,-359);bird(false,t,u);c.restore()}
+ if(rain){let u=fighter(0);u.walk=true;c.save();c.translate(x+150+38*a,393);c.scale(.69,.69);c.translate(0,-359);bird(false,t,u);c.restore()}
  else baby(x+96-70*a,409-hop*29)
  }else{
  let hit=Math.pow(Math.max(0,Math.sin(s*(wind?9:5))),2)
@@ -3543,7 +3544,7 @@ function prologue27(t){
  let v=(j*.237+t/(rain?683:2270))%1
  c.save();c.translate((j*139+v*(rain?-179:1100)+1050)%1050-45,rain?535*v-31:234+151*Math.sin(j+v*4));c.rotate(rain?.34:v*8)
  if(rain)oval(0,0,1,13,'#c9efffad');else oval(0,0,11,4,j%2?'#cf591e':'#ffd252');c.restore()}
- if(!end)rect(0,0,960,480,'rgba(21,14,42,'+Math.max(0,(a-.92)*12)+')')
+ if(!end&&!rain)rect(0,0,960,480,'rgba(21,14,42,'+Math.max(0,(a-.92)*12)+')')
  }}
  c.restore()
  rect(0,0,960,44,'#170e29ea')
