@@ -153,7 +153,8 @@ section:has(.lobby45,.studio){margin:0}
 const c=document.querySelector('canvas').getContext('2d'),b=document.querySelector('button'),p=document.querySelector('p')
 let stage=0,state='ready',round=1,time=90,prev=0,keys=new Set(),pause=false
 const pad=document.querySelector('#pad')
-function fighter(x){return {x,air:0,vy:0,tired:false,land:0,combo:null,charge:0,asc:0,h:180,e:100,w:0,guard:false,attack:0,wait:0,stun:0,flash:0}}
+const baseHP46=270
+function fighter(x,maxHP=baseHP46){return {x,air:0,vy:0,tired:false,land:0,combo:null,charge:0,asc:0,h:maxHP,maxHP,e:100,w:0,guard:false,attack:0,wait:0,stun:0,flash:0}}
 let A=fighter(246),B=fighter(714)
 const gold='#ffd34c',mint='#47ffbf',ink='#201631',white='#fff5da'
 function rect(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
@@ -768,7 +769,7 @@ function curse24(dt){
  if(!B.diablo||!B.h||!A.h)return
  B.cool-=dt;B.burn=Math.max(0,B.burn-dt)
  if(B.cool<=0&&!B.cast24&&!B.stun&&!B.bind&&!B.attack){
- B.cast24=1.25;B.mark=A.x;B.cool=duel40?(B.h<=180?3.25:4.6):B.fused?5.4:6.8
+ B.cast24=1.25;B.mark=A.x;B.cool=duel40?(B.h<=B.maxHP*.5?3.25:4.6):B.fused?5.4:6.8
  tone(146,0,.25);tone(110,.22,.26);tone(82,.46,.34)}
  if(!B.cast24)return
  if((!duel40&&B.stun)||B.bind){B.cast24=0;return}
@@ -801,7 +802,7 @@ function bird(right,t,actor,venueIndex=stage){
 let u=actor||(right?B:A),sign=right?-1:1,rush=u.attack?Math.sin(Math.PI*u.attack/u.duration):0
 let moving=u.walk&&!u.attack&&!u.guard&&!u.stun
 let pose=poses.length<6?0:u.stun>.21?3:u.attack&&rush>.52?(u.heavy?3:2):moving&&Math.floor(t/110)%2?1:0
-if(!right&&career&&extras18.length===3){
+if(!right&&(career||state==='podium')&&extras18.length===3){
 
  if(u.pose18!=null)pose=u.pose18
  else if(u.guard)pose=4
@@ -2223,7 +2224,7 @@ function tick37(dt){
  if(trial37===3)A.asc=6
  if(trial37>1){B.asc=6;return}
  B.asc=Math.max(0,B.asc-dt)
- if(!B.awakened&&(B.h<=135||time<=84)){
+ if(!B.awakened&&(B.h<=B.maxHP*.75||time<=84)){
  B.awakened=true;B.asc=9;[440,554,659,880].forEach((v,k)=>tone(v,k*.11,.4))}}
 function spirit37(id,x,y,h,flip=false){
  let im=sprites37[id];if(!im.naturalWidth)return
@@ -4183,10 +4184,10 @@ function cast21(){
  if(!A.asc||!power()||A.spent||state!=='live'||!A.h||!B.h)return
  A.spent=true;A.cast=.55
  if(power()===1){
-  A.heal=Math.min(24,Math.max(0,180-A.h));A.h+=A.heal;A.ward=true
+  A.heal=Math.min(24,Math.max(0,A.maxHP-A.h));A.h+=A.heal;A.ward=true
   ;[392,494,587,784,988].forEach((v,j)=>tone(v,j*.065,.52,.1))
  }else{
-  B.attack=0;B.guard=false;B.walk=false;B.bind=1.4;B.startX=B.x
+  B.attack=0;B.guard=false;B.walk=false;B.slideTime=0;B.bind=1.4;B.startX=B.x
   ;[880,660,440,330,220,110].forEach((v,j)=>tone(v,j*.046,.39,.11))
  }
 }
@@ -4377,7 +4378,7 @@ if(state==='champ')stage=0
 if(state==='next')stage++
 
 let w=state==='round'?[A.w,B.w]:[0,0]
-A=fighter(320);B=fighter(1040);[A.w,B.w]=w;round=w[0]+w[1]+1;time=90;if(eagle42){B.cool=2.5;B.swoop=0}if(duel40){A.asc=B.asc=6;B.diablo=B.fused=true;B.h=360;B.cast24=B.burn=0;B.cool=2.4}if(rex38)B.stamp=4;if(trial37)init37();if(bout36){round=bout36;A.w=bout36-1;if(bout36===2){A.asc=B.asc=6;B.tide=3;B.surge=0}};if(trial34===3)B.asc=6
+A=fighter(320);B=fighter(1040,duel40?2*baseHP46:baseHP46);[A.w,B.w]=w;round=w[0]+w[1]+1;time=90;if(eagle42){B.cool=2.5;B.swoop=0}if(duel40){A.asc=B.asc=6;B.diablo=B.fused=true;B.cast24=B.burn=0;B.cool=2.4}if(rex38)B.stamp=4;if(trial37)init37();if(bout36){round=bout36;A.w=bout36-1;if(bout36===2){A.asc=B.asc=6;B.tide=3;B.surge=0}};if(trial34===3)B.asc=6
 
 keys.clear();show('live','Guard on ! and counter. Fill Ascension through combat for 6 seconds of bonus damage and speed.','')
 b.hidden=true;pad.hidden=false
@@ -4464,15 +4465,23 @@ if(v===A&&A.ward){A.ward=false;A.absorb=.35;tone(988,0,.44);return}
 let smite=magic&&power()===1&&u.heavy
 v.blocked=duel40&&v===B&&B.cast24>0&&!combo||!smite&&combo!=='sweep'&&v.guard&&v.e>=10
 if(smite||combo==='sweep')v.guard=false
-if(combo&&!v.blocked){tone(75,0,.2);v.cast24=0}
+if(combo&&!v.blocked){tone(75,0,.2);v.cast24=0;v.bind=0}
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
-if(v.blocked){v.e=Math.max(0,v.e-10);if(career&&v===A&&hero.skills[1]>=2)v.h=Math.min(180,v.h+5)}
+if(v.blocked){v.e=Math.max(0,v.e-10);if(career&&v===A&&hero.skills[1]>=2)v.h=Math.min(v.maxHP,v.h+5)}
 else{v.attack=0;v.combo=null;v.stun=duel40&&v===B?.09:magic&&u.heavy?.68:u.heavy?.36:.17}
-v.h=Math.max(0,v.h-(v.blocked?1:Math.round((combo==='dive'?33:combo==='sweep'?17:u.heavy?25:11)*(u===A?(A.asc?(duel40?1.75:[1.35,1.85,2.45][power()]):1)*f[2]/80:career?(.55+stop*.095+.165)*(u.asc?1.3:1):1))))
+v.h=Math.max(0,v.h-(v.blocked?1:Math.round((combo==='dive'?33:combo==='sweep'?17:smite?19:u.heavy?25:11)*(u===A?(A.asc?(duel40?1.75:[1.35,1.85,2.45][power()]):1)*f[2]/80:career?(.55+stop*.095+.165)*(u.asc?1.3:1):1))))
 if(!A.asc){
 A.charge+=u===A?(v.blocked?12:26):(v.blocked?19:12)
 A.charge=Math.min(100,A.charge)}
-v.flash=.24;v.x=Math.max(117,Math.min(1243,v.x+Math.sign(v.x-u.x)*(v.blocked?9:u.heavy?72:26)))
+v.flash=.24
+// Combos hit immediately, then slide the target through the rest of the impact.
+const push=v.blocked?9:combo==='dive'?156:combo==='sweep'?116:u.heavy?72:26
+const distance=Math.sign(v.x-u.x)*push
+if(combo&&!v.blocked){
+ v.slide=distance*.65
+ v.slideTime=.16
+}
+v.x=Math.max(117,Math.min(1243,v.x+(combo&&!v.blocked?distance*.35:distance)))
 }}
 function update(dt){
 if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.charge===100)return
@@ -4488,14 +4497,14 @@ let gap=B.x-A.x
 A.guard=keys.has('l')&&!A.attack&&!A.stun&&A.e>=10
 flight29(dt)
 if(trial34===3)B.asc=6
-if(duel40){A.asc=B.asc=6;if(!B.enraged&&B.h<=180){B.enraged=true;B.cool=.15;tone(84,0,.42)}}
+if(duel40){A.asc=B.asc=6;if(!B.enraged&&B.h<=B.maxHP*.5){B.enraged=true;B.cool=.15;tone(84,0,.42)}}
 if(eagle42)dive42(dt)
 if(rex38)stamp38(dt)
 if(trial37)tick37(dt)
 if(bout36===2){A.asc=B.asc=6;tide36(dt)}
 if(duel31===2){
  B.asc=Math.max(0,B.asc-dt)
- if(!B.awakened&&(B.h<=135||time<83)){
+ if(!B.awakened&&(B.h<=B.maxHP*.75||time<83)){
  B.awakened=true;B.asc=6;[220,330,440,660].forEach((v,i)=>tone(v,i*.09,.22))}
 }
 if(B.diablo)curse24(dt)
@@ -4503,6 +4512,12 @@ B.guard=!B.swoop&&!B.cast24&&!B.attack&&!B.stun&&B.e>=10&&A.attack>0&&A.attack<A
 if(!B.swoop&&!B.cast24&&!B.bind&&!B.wait&&gap<250&&Math.random()<dt*(career?1.1+stop*.83:1.7+stage*1.4))strike(B,gap>222||Math.random()<.54)
 tick(A,B,+(keys.has('arrowright')||keys.has('d'))-+(keys.has('arrowleft')||keys.has('a')),dt)
 if(B.swoop||B.bind||B.cast24){B.walk=false;for(let k of ["wait","flash","stun"])B[k]=Math.max(0,B[k]-dt)}else tick(B,A,B.e<16?1:gap>195?B.asc?-.96:-.62-stage*.12:0,dt)
+if(B.slideTime>0){
+ const remaining=Math.max(0,B.slideTime-dt)
+ const next=B.slide*(remaining/B.slideTime)**2
+ B.x=Math.min(1243,Math.max(117,B.x+B.slide-next))
+ B.slide=next;B.slideTime=remaining
+}
 if(B.x-A.x<179){A.x=Math.max(117,Math.min(1064,(A.x+B.x-179)/2));B.x=A.x+179}
 
 if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.h&&(!B.h||(!time&&A.h>B.h))){B.h=Math.max(1,B.h);time=Math.max(8,time);A.charge=100;return}
@@ -4510,6 +4525,11 @@ if(!A.h||!B.h||!time){
 A.air=A.vy=0;A.combo=null
 let win=A.h>B.h,tie=A.h===B.h
 if(!tie)(win?A:B).w++
+const single=career&&(eagle42||duel40||rex38||trial37||bout36)
+if(win&&(single||A.w===2))return celebrate46(single)
+resolve46(win,tie)
+}}
+function resolve46(win,tie){
 pad.hidden=true;b.hidden=false;extra.hidden=false;extra.textContent='Change chicken (restart circuit)'
 if(career){
 extra.textContent='Return to map'
@@ -4528,9 +4548,70 @@ if(A.w===2)return victory()
 if(A.w===2)stage===2?show('champ','★ WORLD CHAMPION ★','NEW CIRCUIT'):show('next','Match won!','NEXT MATCH')
 else if(B.w===2)show('retry','Match lost.','REMATCH')
 else show('round',tie?'Draw. Replay this round.':win?'Round won!':'Round lost.',tie?'REPLAY ROUND':'NEXT ROUND')
-}}
-b.onclick=()=>{
+}
+// Only the deciding win gets a curtain call. Normal rounds keep their quick restart.
+let podium46
+function celebrate46(single){
+ const opponent=career?team[0][1]:['TIDAL','ORCHID','KING COAL'][stage]
+ const title=bout36===1?'BOUT WON':!career&&stage===2?'CHAMPION':'VICTORY'
+ podium46={start:performance.now(),opponent,title,score:single?'':A.w+' – '+B.w+'   /   ',
+  winner:{...fighter(0),asc:A.asc,pose18:6}}
+ keys.clear()
+ pad.hidden=extra.hidden=foot.hidden=true
+ b.hidden=false
+ show('podium',f[0]+' defeated '+opponent+'!',career?'Continue  ›':stage===2?'New circuit':'Next match  ›')
+ ;[392,494,587,784,988,1175].forEach((n,i)=>tone(n,i*.095,i===5?.75:.28,.085))
+}
+function leavePodium46(){
+ if(state!=='podium')return
+ podium46=null
+ if(career)return resolve46(true,false)
+ if(stage===2){state='champ';return choose()}
+ state='next';foot.hidden=false;reset()
+}
+function renderPodium46(t){
+ const {start,opponent,score,title,winner}=podium46
+ const s=Math.max(0,(t-start)/1000)
+ if(career&&s>=3){leavePodium46();return}
+ const enter=1-Math.pow(1-Math.min(1,s/.48),3)
+ const color=c.createLinearGradient(0,0,950,300)
+ color.addColorStop(0,'#050d22');color.addColorStop(.5,'#091a36ed');color.addColorStop(1,'#27162e77')
+ rect(0,0,960,480,color)
+ c.save();c.translate(716,239)
+ const halo=c.createRadialGradient(0,0,0,0,0,320)
+ halo.addColorStop(0,'#ffefb8');halo.addColorStop(.46,'#f1a041a0');halo.addColorStop(1,'#fb984000')
+ oval(0,0,320,320,halo)
+ c.rotate(s*.16)
+ for(let i=0;i<20;i++){
+  c.rotate(Math.PI/10);c.fillStyle='#ffdb7636'
+  c.beginPath();c.moveTo(0,0);c.lineTo(365,-29);c.lineTo(365,29);c.fill()
+ }
+ c.restore()
+ for(let i=0;i<90;i++){
+  let y=((i*173+s*(93+i%7*19))%560)-40
+  c.save();c.translate((i*139)%960+18*Math.sin(i+s*3),y);c.rotate(i+s*3)
+  rect(-4,-2,9,5*Math.sin(i+s*6),[gold,mint,white,'#ff7655'][i%4]);c.restore()
+ }
+ c.save();c.translate(716+210*(1-enter),392)
+ oval(0,8,174,26,'#0c142c');oval(0,2,174,24,gold);oval(0,1,168,20,'#40223a')
+ const scale=winner.asc&&power()===2?1.17:1.4
+ c.translate(0,-Math.sin(Math.min(1,s/.52)*Math.PI)*39)
+ c.scale(-scale,scale);c.translate(0,-359);bird(false,t,winner);c.restore()
+ c.save();c.translate(-100*(1-enter),0)
+ rect(0,89,480,300,'#081526df')
+ rect(0,89,480,3,gold);rect(0,386,480,3,gold)
+ label('★   WORLD CHAMPIONS   ★',242,142,22,gold)
+ c.font='italic 1000 83px system-ui';c.textAlign='center'
+ c.fillStyle='#a64028';c.fillText(title,240,237,429)
+ c.fillStyle=white;c.fillText(title,240,231,429)
+ label(f[0]+'  /  '+opponent,240,286,24,mint)
+ label(score+(B.h?'DECISION':'KNOCKOUT'),240,344,24,white)
+ c.restore()
+ if(career)rect(0,476,960*(1-s/3),4,gold)
+}
 
+b.onclick=()=>{
+if(state==='podium')return leavePodium46()
 if(state==='splash')return opening()
 if(['intro','champ'].includes(state))return choose()
 if(state==='select')return checkChoice('Enter the arcade circuit with '+f[0]+'?',()=>{panel.replaceChildren();foot.hidden=false;menu.hidden=extra.hidden=true;reset()})
@@ -4577,14 +4658,15 @@ if(state==='rpg'){prev=t;requestAnimationFrame(draw);return}
 if(state==="live")control21()
 }
 prev=t
-if(eagle42)office42();else if(duel40)stage40(1);else if(rex38)stage38(2);else if(trial37)bg36(trial37===3?13:11);else if(bout36)bg36(bout36===1?13:10);else if(match35)cabin35(10);else if(trial34)bg34(trial34===1?-1:17);else if(career&&mission===0)backdrop32(1);else if(duel31)view31(duel31===1?9:8);else if(rival30&&shack30.naturalWidth)c.drawImage(shack30,0,0,960,480);else arena23(opponent22(),t,'battle',B.diablo?.31:.13);if(B.diablo)rect(0,83,960,302,'#75001438')
+if(eagle42)office42();else if(duel40)stage40(1);else if(rex38)stage38(2);else if(trial37)bg36(trial37===3?13:11);else if(bout36)bg36(bout36===1?13:10);else if(match35)cabin35(10);else if(trial34)bg34(trial34===1?-1:17);else if(career&&mission===0)backdrop32(1);else if(duel31)view31(duel31===1?9:8);else if(rival30&&shack30.naturalWidth)c.drawImage(shack30,0,0,960,480);else arena23(opponent22(),t,state==='podium'?'full':'battle',B.diablo?.31:.13);if(B.diablo)rect(0,83,960,302,'#75001438')
+if(state==='podium'){renderPodium46(t);requestAnimationFrame(draw);return}
 rect(0,0,960,81,'#181339');rect(0,81,960,4,gold)
 if(eagle42)c.drawImage(art42[6],0,0,255,202,642,1,54,43);else if(rex38)c.drawImage(atlas38[5],0,60,208,166,642,1,54,43);else if(trial37&&trial37<3||trial34===1||career&&mission===1&&hero.flight35===21){c.save();c.beginPath();c.rect(642,1,54,43);c.clip();actor14(trial37?8:trial34===1?10:12,669,96,100);c.restore()}else mug22(c,duel40?0:trial37?0:bout36?50:match35===1?35:match35===2?38:trial34>=2?34:duel31===1?20:duel31===2||rival30?0:opponent22()===0?16:opponent22()===7&&round%2===0?8:handlers22[opponent22()],642,1,54,43)
 label(f[0],120,34,30,gold);label(B.fused?'DIEGO DIABLO':B.diablo?'DIABLO':career?team[0][1]:['TIDAL','ORCHID','KING COAL'][stage],820,34,30,mint)
 label(Math.floor(Math.ceil(time)/60)+':'+String(Math.ceil(time)%60).padStart(2,'0'),480,43,44);label(duel40?'FINAL':'ROUND '+round,480,76,21,gold)
 for(let [u,x] of [[A,26],[B,576]]){
 rect(x,45,358,17,'#513553');rect(x,69,358,8,'#513553')
-rect(x,45,358*u.h/(duel40&&u===B?360:180),17,u.h<54?'#ff354b':'#78de4b');rect(x,69,3.58*u.e,8,u===A?gold:mint)
+rect(x,45,358*u.h/u.maxHP,17,u.h<u.maxHP*.3?'#ff354b':'#78de4b');rect(x,69,3.58*u.e,8,u===A?gold:mint)
 for(let i=0;i<2;i++)oval((u===A?340:590)+i*26,25,9,9,u.w>i?gold:'#614466')
 }
 c.save();c.translate(480,357);c.scale(.706,.706);c.translate(-680,-357);pit24(t);if(rex38&&B.stamp<1.25)rect(0,351,1360,7,Math.sin(t/49)>0?gold:white);if(rex38&&B.stamp>6.2)for(let j=0;j<36;j++)oval(j*39,360-115*(6.5-B.stamp),17,12,"#ffe49593");if(bout36===2)surf36(t);bird(false,t);bird(true,t);wind29(A,t);aura21(t);element(t);c.restore()
