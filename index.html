@@ -780,24 +780,25 @@ function curse24(dt){
  if(!B.diablo||!B.h||!A.h)return
  B.cool-=dt;B.burn=Math.max(0,B.burn-dt)
  if(B.cool<=0&&!B.cast24&&!B.stun&&!B.bind&&!B.attack){
- B.cast24=1.25;B.mark=A.x;B.cool=duel40?(B.h<=B.maxHP*.5?3.25:4.6):B.fused?5.4:6.8
+ B.cast24=duel40?1.65:1.25;B.mark=A.x;B.cool=duel40?(B.enraged?5.4:7):B.fused?5.4:6.8
  tone(146,0,.25);tone(110,.22,.26);tone(82,.46,.34)}
  if(!B.cast24)return
  if((!duel40&&B.stun)||B.bind){B.cast24=0;return}
  B.cast24=Math.max(0,B.cast24-dt)
  if(B.cast24)return
+ if(duel40)B.stun=.85
  B.burn=.42;tone(82,0,.43);tone(65,.09,.25)
  if(Math.abs(A.x-B.mark)>110)return
  if(A.ward){A.ward=false;A.absorb=.35;return}
  A.blocked=A.guard&&A.e>=10;A.flash=.24
  if(A.blocked)A.e-=10
- else{A.h=Math.max(0,A.h-23);A.stun=.34;A.attack=0}
+ else{A.h=Math.max(0,A.h-(duel40?16:23));A.stun=.34;A.attack=0}
  if(!A.asc)A.charge=Math.min(100,A.charge+15)}
 function pit24(t){
  if(!B.diablo)return
  embers24(B.x,356,t,119)
  if(!B.cast24&&!B.burn)return
- let x=B.mark,r=B.cast24/1.25
+ let x=B.mark,r=B.cast24/(duel40?1.65:1.25)
  oval(x,358,110,16,'#580a22');oval(x,358,108,13,'#ff4c22')
  oval(x,358,r*106,10,'#ffc65c')
  for(let j of [-1,1])rect(x+110*j,321,4,49,gold)
@@ -1832,7 +1833,7 @@ function scene40(i,replay=false){
  button(replay?'Scene list':'World map',replay?library:()=>world())
  if(i===40)setTimeout(()=>{if(state==='rpg'&&page==='story40'&&panel.firstChild===advance)next()},8000)}
 function won40(win,tie){
- if(!win)return show('retry',tie?'Draw. Face Diego again.':'Diego wins. Guard his hellfire or move out of the circle.','RETRY FINAL')
+ if(!win)return show('retry',tie?'Draw. Face Diego again.':'Guard Hellfire with L, then counter with Bolt (K) while Diego recovers.','RETRY FINAL')
  scene40(29)}
 function stage40(i){
  let im=art40[i]
@@ -4247,7 +4248,10 @@ function control21(){
  if(A.attack&&A.combo)hint=A.combo==='dive'?'TALON DIVE':'CLAW SWEEP'
  else if(A.air&&!A.asc)hint='Flight drains stamina • S + K to dive • Heavy strikes can still hit you'
  if(trial34===3&&!hero.god34&&A.charge===100)hint='Watch King Tut. Press F or tap GOD to mirror his Ascension!'
-if(eagle42&&B.swoop)hint='Eagle dive! Hold L or tap and hold Guard.';if(duel40&&B.cast24)hint='Hellfire! Move, guard or interrupt with a sweep or vortex.';if(rex38&&B.stamp<1.25)hint='Stomp! Hold Space to fly or L to guard.';if(bout36===2&&B.surge)hint='Tidal wave! Hold Space to fly or L to guard.';if(p.textContent!==hint)p.textContent=hint
+if(eagle42&&B.swoop)hint='Eagle dive! Hold L or tap and hold Guard.';if(duel40){
+ if(B.cast24)hint='Hellfire! Hold Guard (L) or leave the circle. Sweep up close to interrupt.'
+ else if(B.stun>.3)hint='Diego is open! Counter with Bolt (K).'
+ }if(rex38&&B.stamp<1.25)hint='Stomp! Hold Space to fly or L to guard.';if(bout36===2&&B.surge)hint='Tidal wave! Hold Space to fly or L to guard.';if(p.textContent!==hint)p.textContent=hint
 }
 function aura21(t){
  if(!A.asc)return
@@ -4420,7 +4424,7 @@ if(state==='champ')stage=0
 if(state==='next')stage++
 
 let w=state==='round'?[A.w,B.w]:[0,0]
-A=fighter(center47-420);B=fighter(center47+420,duel40?2*baseHP46:baseHP46);[A.w,B.w]=w;round=w[0]+w[1]+1;time=90;if(eagle42){B.cool=2.5;B.swoop=0}if(duel40){A.asc=B.asc=6;B.diablo=B.fused=true;B.cast24=B.burn=0;B.cool=2.4}if(rex38)B.stamp=4;if(trial37)init37();if(bout36){round=bout36;A.w=bout36-1;if(bout36===2){A.asc=B.asc=6;B.tide=3;B.surge=0}};if(trial34===3)B.asc=6
+A=fighter(center47-420);B=fighter(center47+420,duel40?405:baseHP46);[A.w,B.w]=w;round=w[0]+w[1]+1;time=90;if(eagle42){B.cool=2.5;B.swoop=0}if(duel40){A.asc=B.asc=6;B.diablo=B.fused=true;B.cast24=B.burn=0;B.cool=4}if(rex38)B.stamp=4;if(trial37)init37();if(bout36){round=bout36;A.w=bout36-1;if(bout36===2){A.asc=B.asc=6;B.tide=3;B.surge=0}};if(trial34===3)B.asc=6
 
 keys.clear();show('live','Guard on ! and counter. Fill Ascension through combat for 6 seconds of bonus damage and speed.','')
 b.hidden=true;pad.hidden=false
@@ -4510,8 +4514,8 @@ if(smite||combo==='sweep')v.guard=false
 if(combo&&!v.blocked){tone(75,0,.2);v.cast24=0;v.bind=0}
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
 if(v.blocked){v.e=Math.max(0,v.e-10);if(career&&v===A&&hero.skills[1]>=2)v.h=Math.min(v.maxHP,v.h+5)}
-else{v.attack=0;v.combo=null;v.stun=duel40&&v===B?.09:magic&&u.heavy?.68:u.heavy?.36:.17}
-v.h=Math.max(0,v.h-(v.blocked?1:Math.round((combo==='dive'?33:combo==='sweep'?17:smite?19:u.heavy?25:11)*(u===A?(A.asc?(duel40?1.75:[1.35,1.85,2.45][power()]):1)*f[2]/80:career?(.55+stop*.095+.165)*(u.asc?1.3:1):1))))
+else{v.attack=0;v.combo=null;v.stun=duel40&&v===B?(u.heavy?.28:.14):magic&&u.heavy?.68:u.heavy?.36:.17}
+v.h=Math.max(0,v.h-(v.blocked?1:Math.round((combo==='dive'?33:combo==='sweep'?17:smite?19:u.heavy?25:11)*(u===A?(A.asc?(duel40?1.75:[1.35,1.85,2.45][power()]):1)*f[2]/80:duel40?1.18:career?(.55+stop*.095+.165)*(u.asc?1.3:1):1))))
 if(!A.asc){
 A.charge+=u===A?(v.blocked?12:26):(v.blocked?19:12)
 A.charge=Math.min(100,A.charge)}
@@ -4539,7 +4543,7 @@ let gap=B.x-A.x
 A.guard=keys.has('l')&&!A.attack&&!A.stun&&A.e>=10
 flight29(dt)
 if(trial34===3)B.asc=6
-if(duel40){A.asc=B.asc=6;if(!B.enraged&&B.h<=B.maxHP*.5){B.enraged=true;B.cool=.15;tone(84,0,.42)}}
+if(duel40){A.asc=B.asc=6;if(!B.enraged&&B.h<=B.maxHP*.5){B.enraged=true;B.cool=Math.max(B.cool,1.5);tone(84,0,.42)}}
 if(eagle42)dive42(dt)
 if(rex38)stamp38(dt)
 if(trial37)tick37(dt)
@@ -4551,7 +4555,7 @@ if(duel31===2){
 }
 if(B.diablo)curse24(dt)
 B.guard=!B.swoop&&!B.cast24&&!B.attack&&!B.stun&&B.e>=10&&A.attack>0&&A.attack<A.duration*(career?.32+stop*.028:.43+stage*.085)&&!A.done
-if(!B.swoop&&!B.cast24&&!B.bind&&!B.wait&&gap<250&&Math.random()<dt*(career?1.1+stop*.83:1.7+stage*1.4))strike(B,gap>222||Math.random()<.54)
+if(!B.swoop&&!B.cast24&&!B.bind&&!B.wait&&gap<250&&Math.random()<dt*(duel40?(B.enraged?3.6:2.9):career?1.1+stop*.83:1.7+stage*1.4))strike(B,gap>222||Math.random()<.54)
 tick(A,B,+(keys.has('arrowright')||keys.has('d'))-+(keys.has('arrowleft')||keys.has('a')),dt)
 if(B.swoop||B.bind||B.cast24){B.walk=false;for(let k of ["wait","flash","stun"])B[k]=Math.max(0,B[k]-dt)}else tick(B,A,B.e<16?1:gap>195?B.asc?-.96:-.62-stage*.12:0,dt)
 if(B.slideTime>0){
