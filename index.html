@@ -187,6 +187,33 @@ main:has(.report63)>section{order:-2;width:100%;margin:18px 0 0}
 main:has(.report63)>p{order:-1;margin:8px auto;min-height:1.5em}
 main:has(.report63)>small{display:none}
 main:has(.report63)>#extra{margin-top:12px}
+#options64{width:min(510px,95vw);max-height:90dvh;overflow:auto;color:#f2f5f9;text-align:left;padding:0;font:600 15px/1.4 system-ui;overscroll-behavior:contain}
+#options64 .top64{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:12px 20px;border-bottom:1px solid #b3935b;background:#0b192c;color:#ffe8aa;font-size:22px;z-index:2}
+#options64 button,#settingsPause64{min-width:0;font:700 14px system-ui;background:#1d3552;color:white;border:1px solid #617d99;box-shadow:none;padding:9px 13px}
+#options64 button[aria-pressed=true],#options64 .top64 button{background:#ffda83;color:#33200a;border-color:#fff4c5}
+#options64 .body64{padding:0 20px 18px}
+#options64 h3,#options64 summary{margin:14px 0 8px;color:#8bf0db;font-size:16px}
+#options64 summary{cursor:pointer;border-top:1px solid #405574;padding-top:12px}
+#options64 label{display:flex;align-items:center;gap:14px;min-height:40px}
+#options64 input{accent-color:#ffc75b;padding:0;border:0;margin-left:auto;min-width:0}
+#options64 input[type=range]{width:55%}
+#options64 input[type=checkbox]{width:22px;height:22px}
+#options64 output{text-align:right;width:46px}
+#options64 .modes64,#options64 .keys64{display:grid;gap:7px;grid-template-columns:repeat(3,1fr)}
+#options64 .keys64{grid-template-columns:repeat(2,1fr);margin-bottom:12px}
+#options64 p{display:block;font:500 14px/1.45 system-ui;color:#c7d9eb;margin:12px 0}
+#options64 .slot64{display:grid;width:100%;text-align:left;margin-top:10px;gap:4px;padding:14px}
+#options64 .slot64 strong{font-size:17px}
+#options64 [role=status]:not(:empty){position:sticky;bottom:0;background:#10233b;color:#ffda83;padding:14px}
+#options64 button:disabled{opacity:.6}
+#break57{max-height:92dvh;overflow:auto}
+#break57 button{min-width:0;margin:3px}
+#pad button{overflow-wrap:anywhere}
+html:fullscreen{background:#0b1529;overflow:auto}
+#options64 .slot64 strong{color:inherit}
+#options64 .slot64:not([aria-pressed=true]) strong{color:#ffe19d}
+#options64 :focus-visible,body.usingPad64 :focus{outline:3px solid #7bf4ef;outline-offset:2px}
+#options64 input[type=range]{padding:0}
 </style><main><h1>COCKFIGHT</h1><header>★ WORLD CHAMPIONS ★</header><canvas width=960 height=480></canvas>
 <p aria-live=polite></p><nav hidden></nav><button id=main></button><button hidden id=extra></button><div id=pad hidden><button data-k=arrowleft>A ←</button><button data-k=arrowright>D →</button><button data-k=j>J PECK</button><button data-k=k>K CLAW</button><button data-k=l>L GUARD</button><button data-k=f>F ASCEND</button><button data-k=arrowup>SPACE ↑ FLY</button><button data-k=arrowdown>S ↓ LAND</button><button data-k=combo>S+K SWEEP</button><button hidden data-k=g>G FLUTE</button></div><small>WIN TWO ROUNDS  /  90 SEC EACH  /  F TO ASCEND</small></main>
 <script>
@@ -210,7 +237,12 @@ const baseHP46=270
 function fighter(x,maxHP=baseHP46){return {x,air:0,vy:0,tired:false,land:0,combo:null,charge:0,asc:0,h:maxHP,maxHP,e:100,w:0,guard:false,attack:0,wait:0,stun:0,flash:0}}
 let A=fighter(246),B=fighter(714)
 const gold='#ffd34c',mint='#47ffbf',ink='#201631',white='#fff5da'
-function rect(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
+function rect(x,y,w,h,k){
+ if(cfg64.flash&&w>=900&&h>=350&&typeof k==='string'&&(k===white||/^rgba\(255,2/.test(k))){
+  c.save();c.globalAlpha*=.12;c.fillStyle=k;c.fillRect(x,y,w,h);c.restore();return
+ }
+ c.fillStyle=k;c.fillRect(x,y,w,h)
+}
 function oval(x,y,w,h,k){c.fillStyle=k;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function label(s,x,y,n,k=white){c.font='900 '+n+'px monospace';c.textAlign='center';c.fillStyle=k;c.fillText(s,x,y)}
 const sprite=[
@@ -848,7 +880,7 @@ function curse24(dt){
  if(A.ward){A.ward=false;A.absorb=.35;return}
  A.blocked=A.guard&&A.e>=10;A.flash=.24
  if(A.blocked){totals63.blocks++;A.e-=10}
- else{A.h=Math.max(0,A.h-(duel40?16:23));A.stun=.34;A.attack=0}
+ else{A.h=Math.max(0,A.h-harm64(duel40?16:23));A.stun=.34;A.attack=0}
  if(!A.asc)A.charge=Math.min(100,A.charge+15)}
 function pit24(t){
  if(!B.diablo)return
@@ -935,7 +967,7 @@ function flare49(t,life,end){
  c.restore()
 }
 function lightning49(t,life,x){
- const pulse=Math.floor(t/48),noise=k=>Math.sin(k*71.34+pulse*8.277)
+ const pulse=cfg64.flash?0:Math.floor(t/48),noise=k=>Math.sin(k*71.34+pulse*8.277)
  const base=351,top=-46
  c.save();c.lineJoin=c.lineCap='round'
  c.globalAlpha=Math.min(1,(1-life)*3)
@@ -1152,13 +1184,65 @@ function selectScreen51(t){
 
 let pick=0,f=roster[0],begin=0,ac
 const menu=document.querySelector('nav'),extra=document.querySelector('#extra')
-let muted=false
+const actions64={a:'Left',d:'Right',' ':'Fly',s:'Land',j:'Peck',k:'Claw',l:'Guard',f:'Ascend / cast',g:'Flute',p:'Pause'}
+const defaults64=()=>Object.fromEntries(Object.keys(actions64).map(k=>[k,k]))
+const valid64=k=>typeof k==='string'&&/^[a-z0-9 ]$/.test(k)
+const reduced64=matchMedia('(prefers-reduced-motion: reduce)').matches
+const cfg64={slot:1,level:'Normal',music:100,effects:100,muted:false,quiet:reduced64,flash:reduced64,keys:defaults64()}
+const pref64='cwc.preferences.v64'
+try{
+ const v=JSON.parse(localStorage.getItem(pref64))||{}
+ if([1,2,3].includes(v.slot))cfg64.slot=v.slot
+ if(['Easy','Normal','Hard'].includes(v.level))cfg64.level=v.level
+ for(const k of ['music','effects'])if(Number.isInteger(v[k])&&v[k]>=0&&v[k]<=100)cfg64[k]=v[k]
+ for(const k of ['muted','quiet','flash'])if(typeof v[k]==='boolean')cfg64[k]=v[k]
+ const keys=Object.keys(actions64).map(k=>v.keys?.[k])
+ if(keys.every(valid64)&&new Set(keys).size===keys.length)for(const k in actions64)cfg64.keys[k]=v.keys[k]
+}catch{}
+function persist64(){
+ cfg64.muted=muted
+ try{localStorage.setItem(pref64,JSON.stringify(cfg64))}
+ catch{if(options64.open)message64('Browser storage unavailable. Changes last for this session.')}
+}
+const difficulty64=()=>cfg64.level==='Easy'?.75:cfg64.level==='Hard'?1.2:1
+const harm64=n=>Math.round(n*difficulty64())
+const buses64=new WeakMap()
+function channel64(key){
+ if(!buses64.has(ac)){
+  const mix={}
+  for(const name of ['music','effects']){
+   const gain=ac.createGain()
+   gain.connect(ac.destination);gain.gain.value=muted?0:cfg64[name]/100
+   mix[name]=gain
+  }
+  buses64.set(ac,mix)
+ }
+ return buses64.get(ac)[key]
+}
+function volumes64(){
+ if(ac)for(const key of ['music','effects'])channel64(key).gain.setTargetAtTime(muted?0:cfg64[key]/100,ac.currentTime,.012)
+ sound.textContent=muted?'♫ Sound off':'♫ Sound on'
+}
+const key64=k=>cfg64.keys[k]===' '?'Space':cfg64.keys[k].toUpperCase()
+const action64=k=>Object.keys(actions64).find(action=>cfg64.keys[action]===k)
+function keysText64(text){
+ return text.replace(/\b(?:Space|SPACE|[ADSFJGKL])\b/g,x=>key64(x.length>1?' ':x.toLowerCase()))
+}
+function labelPad64(){
+ for(const [key,text] of [['arrowleft','A ←'],['arrowright','D →'],['arrowup','Space ↑ FLY'],['arrowdown','S ↓ LAND'],['l','L GUARD'],['g','G FLUTE']])
+  pad.querySelector('[data-k='+key+']').textContent=keysText64(text)
+ pauseBtn57.textContent='Pause  ·  '+key64('p')
+ ;['A / D','L','Space','S','J','K','S + K','F'].forEach((label,i)=>break57.querySelectorAll('.guide57 b')[i].textContent=keysText64(label))
+}
+
+let muted=cfg64.muted
 const sound=document.createElement('button')
 sound.className='sound'
 sound.textContent='♫ Sound on'
 document.querySelector('main').append(sound)
 function unlock(){if(!ac&&window.AudioContext)ac=new AudioContext();if(ac&&ac.state==='suspended')ac.resume()}
-sound.onclick=()=>{muted=!muted;schedule56();sound.textContent=muted?'♫ Sound off':'♫ Sound on'}
+volumes64()
+sound.onclick=()=>{muted=!muted;volumes64();persist64();schedule56()}
 window.addEventListener('pointerdown',unlock)
 window.addEventListener('keydown',unlock)
 // Each measure has sixteen ticks. Chords are scale degrees, hooks are one bar each.
@@ -1317,7 +1401,7 @@ function schedule56(){
  const key=cue56(),now=ac.currentTime
  if(bandState56?.key!==key){
   stop56()
-  bandState56={...band56(ac,ac.destination),key,next:now+.015,index:0}
+  bandState56={...band56(ac,channel64('music')),key,next:now+.015,index:0}
  }
  const track=bandState56
  const dialogue=state==='rpg'&&(page.startsWith('story')||page==='film')
@@ -1337,7 +1421,7 @@ document.addEventListener('visibilitychange',schedule56)
 function tone(freq,delay=0,len=.16,vol=.14){
 if(!ac||muted)return
 let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay
-o.type='triangle';o.frequency.value=freq;o.connect(g);g.connect(ac.destination)
+o.type='triangle';o.frequency.value=freq;o.connect(g);g.connect(channel64('effects'))
 g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len)
 o.start(t);o.stop(t+len)}
 function select(i){
@@ -1356,7 +1440,7 @@ function teams51(){
   el.textContent=r[0];el.title=r[5]+' & '+r[0];el.onclick=()=>select(i);menu.append(el)
  })
 }
-function choose(){panel.replaceChildren();button("Title",home);teams51();
+function choose(){panel.replaceChildren();button("Title",home);button("Settings",settings64);teams51();
 stage=0;A=fighter(246);menu.hidden=false;extra.hidden=false;extra.textContent='Replay opening'
 show('select','Pick a team with ← → or tap a name. Win three matches to take the title.','START CIRCUIT')
 select(pick)}
@@ -1530,25 +1614,155 @@ let v=JSON.parse(raw),valid=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m
 if(!valid(v.xp,13)||!valid(v.wins,6)||!valid(v.egg,2)||!valid(v.skin,5)||!valid(v.coat,7)||!Array.isArray(v.skills)||v.skills.length!==3||!v.skills.every(x=>valid(x,13))||v.skills.reduce((a,b)=>a+b)>v.xp||typeof v.name!=='string'||typeof v.pet!=='string'||v.name.length>12||v.pet.length>8)throw Error()
 return v
 }
-const backup58=saveKey+'.previous'
-let notice58='',durable58=''
-function readSlot58(key){
- const raw=localStorage.getItem(key)
- if(!raw)return ''
- try{readCareer58(raw);return raw}catch{
-  notice58='Unreadable save. Import a saved file or start a new career.'
-  return ''
+let backup58,notice58='',durable58=''
+const session58='Session only. Use Export save on the map before closing.'
+// Preserve the original career key and keep in-memory saves available when writes fail.
+const memory64=new Map()
+function slot64(n){return n===1?'cwc6':'cwc6.slot'+n}
+function read64(n){
+ if(memory64.has(n))return memory64.get(n)
+ let data='',notice=''
+ const key=slot64(n)
+ try{
+  const raw=localStorage.getItem(key)
+  if(raw)try{readCareer58(raw);data=raw}catch{notice='Unreadable save. Import a save file to restore it.'}
+  if(!data){
+   const backup=localStorage.getItem(key+'.previous')
+   if(backup)try{readCareer58(backup);data=backup;notice='Recovered the previous checkpoint.'}catch{notice='Unreadable save. Import a save file to restore it.'}
+  }
+ }catch{notice=session58}
+ return {data,durable:data,notice}
+}
+function load64(n){
+ cfg64.slot=n
+ saveKey=slot64(n);backup58=saveKey+'.previous'
+ const item=read64(n)
+ saved=item.data;durable58=item.durable;notice58=item.notice
+}
+load64(cfg64.slot)
+const options64=document.createElement('dialog')
+options64.id='options64'
+options64.setAttribute('aria-labelledby','heading64')
+document.body.append(options64)
+let capture64=null
+function button64(root,name,fn){
+ const el=document.createElement('button')
+ el.type='button';el.textContent=name;el.onclick=fn;root.append(el);return el
+}
+function menu64(heading){
+ options64.innerHTML='<div class="top64"><strong id="heading64"></strong></div><div class="body64"></div><div role="status"></div>'
+ const head=options64.firstChild
+ head.firstChild.textContent=heading
+ button64(head,'Done',()=>options64.close())
+ options64.showModal()
+ return options64.children[1]
+}
+function message64(text){options64.lastChild.textContent=text}
+function slots64(){
+ const body=menu64('Career slots')
+ body.innerHTML='<p>Select a slot, then choose Continue, New career or Import save on the title screen.</p>'
+ for(let n=1;n<=3;n++){
+  const {data,notice}=read64(n)
+  const v=data?JSON.parse(data):null
+  const el=button64(body,'',()=>{
+   load64(n);persist64();saveNotice58(notice58)
+   options64.close();home()
+  })
+  el.className='slot64'
+  el.setAttribute('aria-pressed',cfg64.slot===n)
+  const name=document.createElement('strong'),detail=document.createElement('span')
+  name.textContent='Slot '+n+(cfg64.slot===n?'   •   Active':'')
+  detail.textContent=v?v.name+'  &  '+v.pet+'   ·   Training level '+v.xp:'Empty'
+  el.append(name,detail)
+  if(notice)el.append(document.createTextNode(notice))
  }
 }
-const session58='Session only. Use Export save on the map before closing.'
-try{
- saved=readSlot58(saveKey)
- if(!saved){
-  saved=readSlot58(backup58)
-  if(saved)notice58='Recovered your previous checkpoint. Choose Continue to resume.'
+function settings64(){
+ const body=menu64('Settings')
+ body.innerHTML=`
+ <h3>Combat difficulty</h3><div class="modes64"></div><p class="hint64"></p>
+ <h3>Audio</h3>
+ <label>Music<input id="music64" type="range" min="0" max="100"><output></output></label>
+ <label>Effects<input id="effects64" type="range" min="0" max="100"><output></output></label>
+ <label>Mute all audio<input type="checkbox" id="mute64"></label>
+ <h3>Display</h3>
+ <label>Reduce camera shake<input type="checkbox" id="quiet64"></label>
+ <label>Reduce flashes<input type="checkbox" id="flash64"></label>
+ <button id="full64"></button>
+ <details><summary>Keyboard controls</summary><p>Choose a combat action, then press a letter, number or Space. Assigned keys swap places. Escape cancels.</p><div class="keys64"></div></details>
+ <details><summary>Controller</summary><p>Standard gamepad • Left stick or D-pad to move. Down lands. A flies, X pecks, Y claws and B guards. Down + Y sweeps or dives. LB uses the flute, RB ascends or casts and Start pauses.</p><p>In menus, use the D-pad and A to select. B goes back where available. A lifts or jumps in training. Match the D-pad arrows for agility.</p></details>`
+ const find=q=>body.querySelector(q)
+ const descriptions={Easy:'Enemies attack less often and deal 25% less unguarded damage.',Normal:'Original attack rates and damage.',Hard:'Enemies attack more often and deal 20% more unguarded damage.'}
+ function levels(){
+  for(const el of find('.modes64').children)el.setAttribute('aria-pressed',el.textContent===cfg64.level)
+  find('.hint64').textContent=descriptions[cfg64.level]
  }
- durable58=saved
-}catch{notice58=session58}
+ for(const key in descriptions)button64(find('.modes64'),key,()=>{cfg64.level=key;levels();persist64()})
+ levels()
+ for(const key of ['music','effects']){
+  const el=find('#'+key+'64')
+  el.value=cfg64[key]
+  const update=()=>el.nextElementSibling.textContent=el.value+'%'
+  update()
+  el.oninput=()=>{cfg64[key]=Number(el.value);update();volumes64();persist64()}
+  if(key==='effects')el.onchange=()=>tone(440,0,.15,.12)
+ }
+ for(const key of ['mute','quiet','flash']){
+  const el=find('#'+key+'64')
+  el.checked=key==='mute'?muted:cfg64[key]
+  el.onchange=()=>{
+   if(key==='mute'){muted=el.checked;volumes64();schedule56()}
+   else cfg64[key]=el.checked
+   persist64()
+  }
+ }
+ const full=find('#full64')
+ full.disabled=!document.fullscreenEnabled
+ const label=()=>full.textContent=!document.fullscreenEnabled?'Fullscreen unavailable':document.fullscreenElement?'Exit fullscreen':'Enter fullscreen'
+ label()
+ full.onclick=async()=>{
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen()
+   else await document.documentElement.requestFullscreen()
+   label()
+  }catch{message64('This browser could not switch to fullscreen.')}
+ }
+ document.onfullscreenchange=label
+ const keys=find('.keys64')
+ for(const action in actions64){
+  const el=button64(keys,'',()=>{
+   capture64=action;refreshKeys64();message64('Press a key for '+actions64[action]+'.')
+  })
+  el.dataset.action=action
+ }
+ button64(keys.parentNode,'Restore default keys',()=>{cfg64.keys=defaults64();capture64=null;refreshKeys64();message64('');persist64()})
+ refreshKeys64()
+}
+function refreshKeys64(){
+ for(const el of options64.querySelectorAll('[data-action]')){
+  const key=el.dataset.action
+  el.textContent=actions64[key]+'   ·   '+(capture64===key?'…':key64(key))
+  el.setAttribute('aria-pressed',capture64===key)
+ }
+ labelPad64()
+}
+function bind64(e){
+ if(!capture64)return
+ e.preventDefault()
+ if(e.repeat)return
+ const key=e.key.toLowerCase()
+ if(key!=='escape'){
+  if(!valid64(key)||e.ctrlKey||e.altKey||e.metaKey)return message64('Use a letter, number or Space.')
+  const old=action64(key)
+  if(old)cfg64.keys[old]=cfg64.keys[capture64]
+  cfg64.keys[capture64]=key
+ }
+ capture64=null;message64('');persist64();refreshKeys64()
+}
+options64.onclose=()=>{
+ capture64=null
+ if(pause&&state==='live'){control21();guide64()}
+}
 const warning58=document.createElement('div')
 warning58.setAttribute('role','status')
 warning58.style.cssText='max-width:660px;margin:8px auto;color:#ffe19d;text-align:center;font:600 15px system-ui'
@@ -2496,7 +2710,7 @@ function shout54(){
  const at=ac.currentTime
  for(const ratio of [1,1.018,2]){
   const osc=ac.createOscillator(),gain=ac.createGain()
-  osc.type='triangle';osc.connect(gain);gain.connect(ac.destination)
+  osc.type='triangle';osc.connect(gain);gain.connect(channel64('effects'))
   for(const [d,pitch,volume] of [[0,156,0],[.16,285,.1],[.54,317,.08],[1.1,233,.06],[1.56,85,0]]){
    osc.frequency.linearRampToValueAtTime(ratio*pitch,at+d)
    gain.gain.linearRampToValueAtTime(volume,at+d)
@@ -2542,7 +2756,7 @@ function song38(){
  let o=ac.createOscillator(),v=ac.createGain()
  o.frequency.setValueAtTime(hz*.978,t);o.frequency.linearRampToValueAtTime(hz,t+.04)
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.115,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+d)
- o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)
+ o.connect(v).connect(channel64('effects'));o.start(t);o.stop(t+d)
  tone(hz/2,j*.23+.12,.47,.026)})}
 // Keep the original numbered checkpoints for existing saves.
 const interludes38={45:'…',50:'Ability unlocked • Flute of Cock Summoning',52:'You tuck the flute away without answering.'}
@@ -2570,7 +2784,7 @@ function scene38(i,replay=false,beat=false){
  if(i===script38.length-1){
  if(replay)return library()
  delete hero.return54;hero.shrine38=end38;save()
- return world('Chapter 8 complete • One training slot earned. Press G or tap Flute in combat to call the flock.')}
+ return world('Chapter 8 complete • One training slot earned. Press '+key64('g')+' or tap Flute in combat to call the flock.')}
  if(i!==30||replay)return scene38(i+1,replay)
  rex38=true;stage=1;stop=3;mission=-1;team=[['Cretaceous','T. REX']]
  panel.replaceChildren();foot.hidden=false;versus63()}
@@ -2605,7 +2819,7 @@ function stamp38(dt){
  B.stamp=6.5;tone(62,0,.45)
  if(A.air>42)return
  if(A.ward){A.ward=false;A.absorb=.35;return}
- A.blocked=A.guard;if(A.blocked)totals63.blocks++;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:15))
+ A.blocked=A.guard;if(A.blocked)totals63.blocks++;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:harm64(15)))
  if(!A.guard)A.stun=.21}}
 function won38(win,tie){
  if(!win)return show('retry',tie?'Draw. Try again.':'The Tyrannosaurus wins. Try flying over its stomp.','RETRY')
@@ -2778,7 +2992,7 @@ function cheer37(){
  filter.frequency.linearRampToValueAtTime(570,t+2)
  volume.gain.setValueAtTime(0,t);volume.gain.linearRampToValueAtTime(.26,t+.29)
  volume.gain.linearRampToValueAtTime(0,t+2)
- crowd.connect(filter).connect(volume).connect(ac.destination);crowd.start(t)
+ crowd.connect(filter).connect(volume).connect(channel64('effects'));crowd.start(t)
  for(let k=0;k<8;k++)tone(850+Math.random()*900,.45+Math.random(),.35,.024)}
 function end37(win,tie){
  if(!win)return show('retry',tie?'Draw. Try again.':'Get back up. Your checkpoint is safe.','RETRY')
@@ -2997,7 +3211,7 @@ function tide36(dt){
  tone(80,0,.28)
  if(A.air>56)return
  if(A.ward){A.ward=false;A.absorb=.35;return}
- A.blocked=A.guard;if(A.blocked)totals63.blocks++;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:16));if(!A.guard)A.stun=.26}}
+ A.blocked=A.guard;if(A.blocked)totals63.blocks++;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:harm64(16)));if(!A.guard)A.stun=.26}}
 function surf36(t){
  let u=B.surge;if(!u)return
  let x=u>.66?B.x-90:B.x-90-(B.x-90-A.x)*((.66-u)/.36)
@@ -3230,7 +3444,7 @@ function draw35(t){
  if(i>=4)outfit22(i===4?36:35,198,222+(i===4?53*(1-q(0,.35)):0),121,true)
  if(i>=5)outfit22(38,299,244+(i===5?53*(1-q(0,.35)):0),120,true)
  }else{
- c.translate(heat*2*Math.sin(t/38),heat*3*Math.sin(t/49))
+ if(!cfg64.quiet)c.translate(heat*2*Math.sin(t/38),heat*3*Math.sin(t/49))
  cabin35(10)
  const divine=i>=18||u>=1.16,smite=i===17?q(3.15,.93):0
  actor14(i===11?11:10,103,381,183,true)
@@ -3287,7 +3501,7 @@ function crow53(){
  for(const ratio of [1,.5,1.015]){
   const voice=ac.createOscillator(),gain=ac.createGain(),at=ac.currentTime
   voice.type='sawtooth'
-  voice.connect(gain);gain.connect(ac.destination)
+  voice.connect(gain);gain.connect(channel64('effects'))
   for(const [d,hz,vol] of [[0,320,0],[.08,748,.028],[.18,530,.002],[.26,822,.025],[.4,640,.006],[.53,890,.032],[.9,770,.022],[1.48,176,0]]){
    voice.frequency.linearRampToValueAtTime(hz*ratio,at+d)
    gain.gain.linearRampToValueAtTime(vol,at+d)
@@ -3794,14 +4008,16 @@ show('splash','','PLAY OPENING ▶')
   const el=button(txt,fn)
   root.querySelector(main?'.actions45':'.extras45').append(el)
  }
- if(saved)option45('Continue',()=>{hero=JSON.parse(saved);world('Welcome back, '+hero.name+'!')},true)
-option45('New career',()=>{if(saved&&!confirm('Replace your career when you choose a chick?'))return
+ if(saved)option45('Continue  ·  '+JSON.parse(saved).name,()=>{hero=JSON.parse(saved);world('Welcome back, '+hero.name+'!')},true)
+option45('New career',()=>{if(saved&&!confirm('Replace the career in Slot '+cfg64.slot+' when you choose a chick?'))return
 hero={name:'Alex',pet:'Pip',skin:0,coat:3,wins:0,skills:[0,0,0],xp:0,egg:0};setup()},true)
 option45('Arcade',()=>{panel.replaceChildren();foot.hidden=false;choose()},true)
+option45('Career slots  ·  '+cfg64.slot,slots64)
+option45('Settings',settings64)
 option45('▶  Opening tour',opening)
 option45('Import save',()=>{let input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async()=>{try{
 let v=readCareer58(await input.files[0].text())
-if(saved&&!confirm('Replace your current career?'))return
+if(saved&&!confirm('Replace the career in Slot '+cfg64.slot+'?'))return
 hero=v;normalize45(hero);save();world('Career loaded.')
 }catch{alert('Unable to load this save file.')}};input.click()})
 option45('Challengers',()=>gallery22())
@@ -3871,7 +4087,7 @@ function prologue27(t){
  }else if(part===1){
 
  let farm=part===3,hot=['crash','fire','jump'].includes(k),sleep=['sleep','wake'].includes(k)
- let shake=k==='crash'?13*(1-q(0,.6)):0
+ let shake=!cfg64.quiet&&k==='crash'?13*(1-q(0,.6)):0
  c.translate(shake*Math.cos(s*77),shake*Math.sin(s*60))
  let z=k==='eyes'||k==='pause'?1.26:1+.035*q(0,3)
  c.translate(480,300);c.scale(z,z);c.translate(-480,-300)
@@ -4314,9 +4530,10 @@ try{
  }
  localStorage.setItem(saveKey,saved)
  durable58=saved
+ memory64.delete(cfg64.slot)
  saveNotice58('')
  return 'Career saved in this browser.'
-}catch{saveNotice58(session58);return session58}
+}catch{memory64.set(cfg64.slot,{data:saved,durable:durable58,notice:session58});saveNotice58(session58);return session58}
 }
 const disciplines=['Strength','Agility','Speed']
 let drill,startDrill,score,cue,count,miss,finished
@@ -4882,10 +5099,11 @@ function world(msg=''){
  const tool=(name,fn)=>action('.tools',name,fn)
  tool('Training  ·  '+slots(),()=>barn())
  tool('Story theater',library)
- if(hero.fusion37)tool('Form  ·  '+mode(),()=>{hero.form21=power()===2?1:2;save();world(mode()+' selected. '+formHint())})
+ if(hero.fusion37)tool('Form  ·  '+mode(),()=>{hero.form21=power()===2?1:2;save();world(mode()+' selected. '+keysText64(formHint()))})
  tool('Save',()=>find('.notice').textContent=save())
  tool('Export save',()=>{let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(hero));a.download='CWC-save.json';a.click()})
  tool('Edit trainer',()=>setup(true))
+ tool('Settings',settings64)
  tool('Title',home)
 }
 
@@ -5137,12 +5355,14 @@ function cast21(){
 function control21(){
  let form=A.asc?power():0
  let labels=A.asc?[['J FIRE','K BOLT','F SOLAR'],['J FIRE','K SMITE','F GRACE'],['J DRAIN','K BOLT','F VORTEX']][form]:['J PECK','K CLAW',['F ASCEND','F GOD','F FUSE'][power()]]
+ labels=labels.map(keysText64)
  ;[2,3,5].forEach((i,j)=>{let el=pad.children[i];if(el.textContent!==labels[j])el.textContent=labels[j]})
  ascendBtn.disabled=A.asc?(!form||!!A.spent):A.charge<100
  ascendBtn.dataset.cast=form&&!A.spent?form:0
  pad.lastElementChild.disabled=used
  let combo=pad.querySelector('[data-k=combo]'),move=A.air?'DIVE':'SWEEP'
- if(combo.textContent!=='S+K '+move)combo.textContent='S+K '+move
+ const comboText=keysText64('S+K ')+move
+ if(combo.textContent!==comboText)combo.textContent=comboText
  const costs=[15,34,A.air?26:24]
  ;[pad.children[2],pad.children[3],combo].forEach((el,j)=>{
   const low=A.e<costs[j]
@@ -5151,14 +5371,14 @@ function control21(){
   el.classList.toggle('recovering',A.wait>0)
   if(A.wait>0)el.style.setProperty('--recovery',Math.min(1,A.wait/(A.recovery57||1)))
  })
- let hint=rival30&&!lit30&&A.charge===100?'Time stands still. Press F or tap ASCEND to awaken '+hero.pet+'!':A.asc?formHint().replace(/  •  F .+$/,x=>A.spent?'  •  Special used':x):A.charge===100?'Press F for '+mode()+' mode!':'A/D move • Hold Space to fly • S lands • S + K sweeps through guard or dives from flight'
+ let hint=rival30&&!lit30&&A.charge===100?'Time stands still. Press F or tap ASCEND to awaken your bird!':A.asc?formHint().replace(/  •  F .+$/,x=>A.spent?'  •  Special used':x):A.charge===100?'Press F for '+mode()+' mode!':'A/D move • Hold Space to fly • S lands • S + K sweeps through guard or dives from flight'
  if(A.attack&&A.combo)hint=A.combo==='dive'?'TALON DIVE':'CLAW SWEEP'
  else if(A.air&&!A.asc)hint='Flight drains stamina • S + K to dive • Heavy strikes can still hit you'
  if(trial34===3&&!hero.god34&&A.charge===100)hint='Watch King Tut. Press F or tap GOD to mirror his Ascension!'
 if(eagle42&&B.swoop)hint='Eagle dive! Hold L or tap and hold Guard.';if(duel40){
  if(B.cast24)hint='Hellfire! Hold Guard (L) or leave the circle. Sweep up close to interrupt.'
  else if(B.stun>.3)hint='Diego is open! Counter with Bolt (K).'
- }if(rex38&&B.stamp<1.25)hint='Stomp! Hold Space to fly or L to guard.';if(bout36===2&&B.surge)hint='Tidal wave! Hold Space to fly or L to guard.';if(p.textContent!==hint)p.textContent=hint
+ }if(rex38&&B.stamp<1.25)hint='Stomp! Hold Space to fly or L to guard.';if(bout36===2&&B.surge)hint='Tidal wave! Hold Space to fly or L to guard.';hint=keysText64(hint);if(p.textContent!==hint)p.textContent=hint
 }
 function aura21(t){
  if(!A.asc)return
@@ -5328,7 +5548,7 @@ function camera60(t){
   const q=Math.min(1,(t-finish60.start)/720)
   const k=1+.14*Math.sin(q*Math.PI)
   c.translate(480,258);c.scale(k,k);c.translate(-480,-258)
- }else if(state==='live'&&shake60>0){
+ }else if(state==='live'&&!cfg64.quiet&&shake60>0){
   const d=shake60/.16
   c.translate(4*d*Math.sin(t*.11),2*d*Math.cos(t*.08))
  }
@@ -5402,7 +5622,7 @@ c.save()
 const view=c.getTransform()
 c.beginPath();c.rect(-500,(85-view.f)/view.d,ring47.width+1000,300/view.d);c.clip()
 if(fx.hit&&!bolt)y=B.x
-if(bolt)lightning49(t,life,y)
+if(bolt){if(cfg64.flash)c.filter='brightness(65%)';lightning49(t,life,y)}
 else flare49(t,life,y)
 c.restore()}
 
@@ -5475,7 +5695,7 @@ function versus63(){
  walkOn63=performance.now()
  pad.hidden=foot.hidden=true;b.hidden=extra.hidden=false
  extra.textContent=career?'Return to map':'Change team'
- show('versus',B.ai62.style.tip,'Fight  ›')
+ show('versus',keysText64(B.ai62.style.tip),'Fight  ›')
  tone(110,0,.32,.12);tone(165,.12,.36,.08);tone(330,.28,.32,.08)
 }
 function fight63(){
@@ -5586,11 +5806,15 @@ function poly63(color,...points){
  c.closePath();c.fillStyle=color;c.fill()
 }
 
+function footer64(){
+ const guide=eagle42?'Hold L to guard the dive':duel40?'F Vortex • move or guard against Hellfire':rex38?'Space to fly • L to guard':trial37||bout36?'One bout • 90 seconds':'Win two rounds • 90 sec each • F to ascend'
+ foot.textContent=cfg64.level.toUpperCase()+'  /  '+keysText64(guide)
+}
 function reset(){
  panel.replaceChildren()
  if(state!=='round'||!totals63)totals63=scores63()
 fast61=false;freeze60=shake60=0;finish60=null
-foot.textContent=eagle42?'ONE BOUT  /  HOLD L TO GUARD THE DIVE':duel40?'FINAL BATTLE  /  F VORTEX  /  MOVE OR GUARD AGAINST HELLFIRE':rex38?'ONE BOUT  /  SPACE TO FLY  /  L TO GUARD':trial37||bout36?'WIN THIS BOUT  /  90 SECONDS':'WIN TWO ROUNDS  /  90 SEC EACH  /  F TO ASCEND'
+labelPad64();footer64()
 
 fx=null;ascendBtn.disabled=true;used=false;flockAt=-5000;pad.lastElementChild.hidden=!career||duel40||rex38||!hero.flute38;ascendBtn.textContent=power()===2?'F FUSE':power()?'F GOD':'F ASCEND';
 if(state==='champ')stage=0
@@ -5796,7 +6020,7 @@ function plan62(dt,gap){
   ai.guardTime=.21
  }
  B.guard=ai.guardTime>0&&B.e>=10
- const rate=(duel40?(B.enraged?3.6:2.9):career?1.1+stop*.83:1.7+stage*1.4)*s.pace
+ const rate=difficulty64()*(duel40?(B.enraged?3.6:2.9):career?1.1+stop*.83:1.7+stage*1.4)*s.pace
  if(!B.guard&&!B.wait&&!B.rest59&&gap<250&&Math.random()<dt*rate){
   strike(B,gap>222||high||Math.random()<s.heavy)
  }
@@ -5848,7 +6072,7 @@ function combatSound59(kind,u){
  const t=ac.currentTime
  const out=ac.createStereoPanner()
  out.pan.value=Math.max(-.55,Math.min(.55,(u.x-center47)/1050))
- out.connect(ac.destination)
+ out.connect(channel64('effects'))
  function envelope(source,length,level,attack=.003){
   const env=ac.createGain()
   env.gain.setValueAtTime(0,t)
@@ -5920,7 +6144,7 @@ if(combo&&!v.blocked){v.cast24=0;v.bind=0}
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
 if(v.blocked){v.e=Math.max(0,v.e-10);if(career&&v===A&&hero.skills[1]>=2)v.h=Math.min(v.maxHP,v.h+5)}
 else{v.attack=0;v.combo=null;v.stun=duel40&&v===B?(u.heavy?.28:.14):magic&&u.heavy?.68:u.heavy?.36:.17}
-v.h=Math.max(0,v.h-(v.blocked?1:Math.round((combo==='dive'?33:combo==='sweep'?17:smite?19:u.heavy?25:11)*(u===A?(A.asc?(duel40?1.75:[1.35,1.85,2.45][power()]):1)*f[2]/80:duel40?1.18:career?(.55+stop*.095+.165)*(u.asc?1.3:1):1))))
+v.h=Math.max(0,v.h-(v.blocked?1:Math.round((combo==='dive'?33:combo==='sweep'?17:smite?19:u.heavy?25:11)*(u===A?(A.asc?(duel40?1.75:[1.35,1.85,2.45][power()]):1)*f[2]/80:difficulty64()*(duel40?1.18:career?(.55+stop*.095+.165)*(u.asc?1.3:1):1)))))
 if(!A.asc){
 A.charge+=u===A?(v.blocked?12:26):(v.blocked?19:12)
 A.charge=Math.min(100,A.charge)}
@@ -6178,18 +6402,25 @@ break57.innerHTML=`<strong id="pauseTitle57">MATCH PAUSED</strong>
 <div style="margin:0 auto 16px;color:#9defe1">Guard just before a strike for a perfect block. Release and counter while the bar lasts.</div><button autofocus>Resume</button><button></button>`
 document.body.append(break57)
 const [resume57,exit57]=break57.querySelectorAll('button')
+const prefsButton64=button64(break57,'Settings',settings64)
+prefsButton64.id='settingsPause64';exit57.before(prefsButton64)
+labelPad64()
 let pausedAt57=0
+function guide64(){
+ const [fast,heavy,,special]=break57.querySelectorAll('span')
+ fast.textContent=pad.children[2].textContent.split(' ').slice(1).join(' ')
+ heavy.textContent=pad.children[3].textContent.split(' ').slice(1).join(' ')
+ special.textContent=!A.asc?'Ascend at full charge':!power()?'Fire and Bolt active':A.spent?'Special used':formHint().split('  •  F ')[1]
+ footer64()
+}
 function pauseMatch57(){
  if(preview19||preview20||pause||state!=='live'&&state!=='rise')return
  pause=true;pausedAt57=performance.now();clear57();stop56()
- const [fast,heavy,,special]=break57.querySelectorAll('span')
- fast.textContent=pad.children[2].textContent.slice(2)
- heavy.textContent=pad.children[3].textContent.slice(2)
- special.textContent=!A.asc?'Ascend at full charge':!power()?'Fire and Bolt active':A.spent?'Special used':formHint().split('  •  F ')[1]
+ guide64()
  exit57.textContent=career?'Leave for map':'Leave for title'
  const scout=document.getElementById('scout62')
  const style=B.ai62.style
- scout.textContent=style.tip
+ scout.textContent=keysText64(style.tip)
  const name=document.createElement('strong')
  name.style.cssText='display:block;color:#ffca69;letter-spacing:.08em;margin-bottom:4px'
  name.textContent=style.move.toUpperCase()
@@ -6224,9 +6455,10 @@ window.addEventListener('blur',focusLost57)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)focusLost57()})
 
 window.onkeydown=e=>{
+ if(options64.open)return bind64(e)
  if(box.open||history61.open||state==='ko')return
  if(state==='rpg'&&page==='chapter63'&&e.code==='Space'){e.preventDefault();if(!e.repeat)continue63();return}
- if((e.key==='Escape'||e.key.toLowerCase()==='p')&&(pause||state==='live'||state==='rise')){
+ if((e.key==='Escape'||!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()===cfg64.keys.p)&&(pause||state==='live'||state==='rise')){
   e.preventDefault()
   if(!e.repeat)(pause?resumeMatch57:pauseMatch57)()
   return
@@ -6246,7 +6478,10 @@ if(state==='rpg'&&page==='drill'&&startDrill){
 let key=['ArrowLeft','ArrowUp','ArrowRight'].indexOf(e.key)
 if(key>=0||e.code==='Space'){e.preventDefault();if(!e.repeat&&((drill!==1&&key<0)||(drill===1&&key>=0)))attempt(Math.max(0,key))}
 return}
-if(state==='splash'&&e.target.tagName==='BUTTON')return;if(state==='rpg'||e.target.tagName==='INPUT')return;let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();if(!e.repeat){if(state==='select'&&['arrowleft','arrowright'].includes(k))select(pick+(k==='arrowleft'?-1:1));else if(k===' '&&state!=='live'&&state!=='ko')b.click();else hold57(e.code||k,k)}}
+if(state==='splash'&&e.target.tagName==='BUTTON')return;if(state==='rpg'||e.target.tagName==='INPUT')return;let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();if(!e.repeat){if(state==='select'&&['arrowleft','arrowright'].includes(k))select(pick+(k==='arrowleft'?-1:1));else if(k===' '&&state!=='live'&&state!=='ko')b.click();else if(state==='live'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+ const action=k.startsWith('arrow')?k:action64(k)
+ if(action){e.preventDefault();hold57(e.code||k,action)}
+}}}
 window.onkeyup=e=>release57(e.code||e.key.toLowerCase())
 for(const el of inputs57){
  el.onpointerdown=e=>{
@@ -6363,7 +6598,7 @@ function battleHUD50(t){
  text(call62||title,480,413,21,call62?(call62.startsWith('OPEN')?mint:'#fff1b8'):alert?'#ff9475':'#ffda90',686)
  const ready=!A.asc&&A.charge>=100
  const locked=duel40||trial37===3||bout36===2
- const status=A.asc?(power()===2?'COCK FUSION':power()?'GOD ASCENSION':'SOLAR ASCENSION')+(locked?'':'   '+A.asc.toFixed(1)+'s')+status21():ready?'F   •   '+mode()+' READY':'ASCENSION   '+A.charge+'%'
+ const status=A.asc?(power()===2?'COCK FUSION':power()?'GOD ASCENSION':'SOLAR ASCENSION')+(locked?'':'   '+A.asc.toFixed(1)+'s')+status21():ready?key64('f')+'   •   '+mode()+' READY':'ASCENSION   '+A.charge+'%'
  const hot=A.asc||ready
  text(status,480,445,22,hot?'#fff0b9':'#adfbf6',720)
  gauge(156,455,648,13,A.asc?A.asc/6:A.charge/100,hot?['#fff4aa','#ffbe43','#ed7231']:['#bdfff1','#33e6cf','#118097'],12)
@@ -6383,7 +6618,78 @@ function battleHUD50(t){
  c.restore()
 }
 
+// Standard Gamepad layout. Track each button independently of keyboard and touch.
+let previous64=[],activePad64=-1
+window.addEventListener('pointerdown',()=>document.body.classList.remove('usingPad64'))
+function menuPad64(tap,dialog){
+ const focus=document.activeElement
+ if(tap(1)){
+  if(dialog){if(dialog===break57)resumeMatch57();else dialog.close()}
+  else if(!extra.hidden)extra.click()
+  else Array.from(panel.querySelectorAll('button')).find(el=>/^(◀ Back|Title|World map|Exit drill|Barn)$/.test(el.textContent))?.click()
+  return
+ }
+ if(!dialog&&state==='rpg'&&page==='drill'&&startDrill){
+  const j=[14,12,15].findIndex(tap)
+  if(drill===1&&j>=0)attempt(j)
+  else if(drill!==1&&tap(0))attempt(0)
+  return
+ }
+ if(!dialog&&state==='select'){
+  if(tap(14)||tap(15)){select(pick+(tap(14)?-1:1));b.focus();return}
+  if(tap(0)&&(menu.contains(focus)||!focus?.getClientRects().length||focus===document.body))return b.click()
+ }
+ if(!dialog&&state==='rpg'&&page==='story'&&story[line][0]===10&&!replayIntro44&&(tap(14)||tap(15))){
+  choice=(choice+(tap(14)?2:1))%3
+  panel.children[choice+1].focus();return
+ }
+ const root=dialog||document.querySelector('main')
+ const list=[...root.querySelectorAll('button:enabled,input:enabled,summary')].filter(el=>el.getClientRects().length)
+ const i=list.indexOf(focus)
+ const dir=tap(12)||tap(14)?-1:tap(13)||tap(15)?1:0
+ if(dir&&list.length){
+  if(focus?.type==='range'&&(tap(14)||tap(15))){
+   focus.value=Number(focus.value)+5*dir;focus.oninput();return
+  }
+  list[i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length].focus()
+ }else if(tap(0)){
+  const target=i>=0?focus:(!dialog&&state==='rpg'&&page==='map'?panel.querySelector('.play'):list.find(el=>el.tagName==='BUTTON'))
+  if(target?.tagName==='INPUT'&&target.type==='text')target.focus()
+  else target?.click()
+ }
+}
+function poll64(){
+ if(!navigator.getGamepads||document.hidden||!document.hasFocus())return
+ let pad
+ try{pad=Array.from(navigator.getGamepads()).find(p=>p?.connected&&p.mapping==='standard')}catch{return}
+ if(!pad||pad.index!==activePad64){
+  if(activePad64>=0&&state==='live')pauseMatch57()
+  activePad64=pad?.index??-1;previous64=[]
+  if(!pad)return
+ }
+ const now=Array.from(pad.buttons,b=>b.pressed)
+ for(const [i,v] of [[14,-pad.axes[0]],[15,pad.axes[0]],[12,-pad.axes[1]],[13,pad.axes[1]]])if(v>.55)now[i]=true
+ const before=previous64;previous64=now
+ const tap=i=>now[i]&&!before[i]
+ for(let i=0;i<before.length;i++)if(before[i]&&!now[i])release57('pad'+i)
+ if(!now.some((_,i)=>tap(i)))return
+ document.body.classList.add('usingPad64')
+ const dialog=[options64,box,history61,break57].find(el=>el.open)
+ if(tap(9)&&(!dialog||dialog===break57)&&(state==='live'||state==='rise'||pause)){
+  if(pause)resumeMatch57();else pauseMatch57()
+  return
+ }
+ if(dialog||state!=='live'){
+  if(state!=='ko'&&(dialog||state!=='rise'))menuPad64(tap,dialog)
+  return
+ }
+ for(const [i,key] of [[13,'s'],[14,'a'],[15,'d'],[1,'l'],[0,' '],[12,'arrowup'],[2,'j'],[3,'k'],[4,'g'],[5,'f']]){
+  if(tap(i))hold57('pad'+i,key)
+ }
+}
+
 function draw(t){
+poll64()
 if(pause){requestAnimationFrame(draw);return}
 if(state==='ko')knockout60(t)
 if(state==='rise'){rise(t);prev=t;requestAnimationFrame(draw);return}
@@ -6407,7 +6713,7 @@ if(!career){
  trainer51(opponent51(),899,284,128,true)
  c.restore()
 }
-c.save();camera60(t);camera47();pit24(t);if(rex38&&B.stamp<1.25)rect(0,351,ring47.width,7,Math.sin(t/49)>0?gold:white);if(rex38&&B.stamp>6.2)for(let j=0;j<Math.ceil(ring47.width/39);j++)oval(j*39,360-115*(6.5-B.stamp),17,12,"#ffe49593");if(bout36===2)surf36(t);signal62();bird(false,t);bird(true,t);wind29(A,t);aura21(t);element(t);c.restore()
+c.save();camera60(t);camera47();pit24(t);if(rex38&&B.stamp<1.25)rect(0,351,ring47.width,7,cfg64.flash||Math.sin(t/49)>0?gold:white);if(rex38&&B.stamp>6.2)for(let j=0;j<Math.ceil(ring47.width/39);j++)oval(j*39,360-115*(6.5-B.stamp),17,12,"#ffe49593");if(bout36===2)surf36(t);signal62();bird(false,t);bird(true,t);wind29(A,t);aura21(t);element(t);c.restore()
 if(t-flockAt<1200)for(let i=0;i<12;i++)guest22((i+2)%15,(t-flockAt)*1.4-i*54,287+i%3*32,.28,t,Math.floor(t/95+i)%2,false)
 battleHUD50(t)
 if(state==='ko')finishText60(t)
