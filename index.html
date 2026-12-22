@@ -956,7 +956,10 @@ let wizard=!right&&magi20.length===6&&u.asc>0&&power()===2
 if((wizard||holy)&&u.pose18!=null)pose=u.pose18
 if((wizard||holy)&&u===A&&A.cast>0&&!u.attack&&!u.guard)pose=6
 if(u.air&&!u.stun&&!u.guard&&!u.attack&&!u.cast&&poses.length===6)pose=wizard||holy?6:3
-let X=u.x+sign*(rush*(u.heavy?59:30)-u.stun*33)
+// Ease into contact and back without moving the fighter's collision position.
+const reaction=state==='live'&&u.hit58?Math.min(1,u.hit58.age/.24):1
+const recoil=Math.sin(Math.PI*reaction)*(1-reaction)*(u.hit58?.safe?10:32)
+let X=u.x+sign*(rush*(u.heavy?59:30)-u.stun*33-recoil)
 if((wizard&&u===A)||(u===B&&(u.fused||trial37===2))){
  const crowd=Math.max(0,1-(B.x-A.x-ring47.gap)/90)
  X-=sign*20*crowd*(1-rush)
@@ -975,8 +978,8 @@ c.save();c.translate(X,359-lift);c.scale(sign,1);if(fly){
 if(u.combo==='sweep')c.scale(1+.12*rush,1-.37*rush)
 if(!(rex38&&u===B))c.rotate((u.combo==='dive'?.47:u.heavy?.16:-.08)*rush-u.stun*.64);if(u.guard&&pose!==4)c.scale(1,.86)
 if(u.guard&&!wizard){rect(99,-149,10,103,mint);rect(88,-142,7,90,white)}
-if(!right&&!u.combo&&u.attack&&u.heavy&&!u.done)label('!',48,-220,40,gold)
-if(!right&&u.flash>0)label(u.blocked?'BLOCK':'✦',56,-215,30,white)
+if(state!=='live'&&!right&&!u.combo&&u.attack&&u.heavy&&!u.done)label('!',48,-220,40,gold)
+if(state!=='live'&&!right&&u.flash>0)label(u.blocked?'BLOCK':'✦',56,-215,30,white)
 let colors={i:ink,r:'#ff354b',y:gold,w:right?['#8ff9ff','#f5b6ff','#ffe187'][venueIndex]:white,o:right?['#4475de','#ab46b7','#583873'][venueIndex]:'#fa6a26',t:right?'#fd4079':'#26d9ba',u:right?'#9d286b':'#117887'}
 if(!right&&career)Object.assign(colors,{w:f[5],o:f[6],t:f[7],u:f[6]})
 if(right&&u.asc){
@@ -999,6 +1002,7 @@ const arcade=!career&&!preview19&&!preview20&&state!=='intro'&&state!=='splash'
 if(right&&(arcade&&u===B?arcadeBird51(opponent51(),pose,t,u.asc):eagle42&&u===B?eagleSprite42(t):rex38&&u===B?beast38(t):trial37&&trial37<3&&u===B?foe37(pose,t):bout36&&u===B?thalassa36(pose,t):trial34>=2&&u===B?foe34(pose,t):u.diablo?(u.fused?hybrid25:inferno24)(u.cast24?5:u.guard?4:pose,t):feathers22(u.guest22??(state==='intro'?11+venueIndex:opponent22()),pose,t))){
  c.restore()
  let top=rex38&&u===B?111:Math.max(130,350-lift-(fusedFoe?335:u.diablo?284:arcade?208:sizes22[u.guest22??(state==='intro'?11+venueIndex:opponent22())]))
+ if(state==='live')return
  if(u.attack&&u.heavy&&!u.done){
  let hx=X-42,hy=Math.max(26,top-24)
  oval(hx,hy,28,28,gold);oval(hx,hy,24,24,'#980e36');label('!',hx,hy+16,45,white)}
@@ -1483,7 +1487,39 @@ rect(48,350,intro?Math.min(480,(s-1.8)*380):480,6,'#fb364c')
 const panel=document.createElement('section'),foot=document.querySelector('small')
 foot.before(panel)
 let hero,career=false,page='',line=0,stop=0,saveKey='cwc6',saved='',note=''
-try{saved=localStorage.getItem(saveKey)||''}catch{}
+function readCareer58(raw){
+let v=JSON.parse(raw),valid=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m
+if(!valid(v.xp,13)||!valid(v.wins,6)||!valid(v.egg,2)||!valid(v.skin,5)||!valid(v.coat,7)||!Array.isArray(v.skills)||v.skills.length!==3||!v.skills.every(x=>valid(x,13))||v.skills.reduce((a,b)=>a+b)>v.xp||typeof v.name!=='string'||typeof v.pet!=='string'||v.name.length>12||v.pet.length>8)throw Error()
+return v
+}
+const backup58=saveKey+'.previous'
+let notice58='',durable58=''
+function readSlot58(key){
+ const raw=localStorage.getItem(key)
+ if(!raw)return ''
+ try{readCareer58(raw);return raw}catch{
+  notice58='Unreadable save. Import a saved file or start a new career.'
+  return ''
+ }
+}
+const session58='Session only. Use Export save on the map before closing.'
+try{
+ saved=readSlot58(saveKey)
+ if(!saved){
+  saved=readSlot58(backup58)
+  if(saved)notice58='Recovered your previous checkpoint. Choose Continue to resume.'
+ }
+ durable58=saved
+}catch{notice58=session58}
+const warning58=document.createElement('div')
+warning58.setAttribute('role','status')
+warning58.style.cssText='max-width:660px;margin:8px auto;color:#ffe19d;text-align:center;font:600 15px system-ui'
+panel.after(warning58)
+function saveNotice58(msg){
+ warning58.hidden=!msg
+ warning58.textContent=msg
+}
+saveNotice58(notice58)
 const route=[
 ['POTATO CELLAR','Mateo','RUSSET','Back for seconds, boy?',305,220,244],
 ['DOCK NINE','Luz','STATIC','The tide goes out at six. So does your winning streak.',342,254,277],
@@ -3595,8 +3631,7 @@ hero={name:'Alex',pet:'Pip',skin:0,coat:3,wins:0,skills:[0,0,0],xp:0,egg:0};setu
 option45('Arcade',()=>{panel.replaceChildren();foot.hidden=false;choose()},true)
 option45('▶  Opening tour',opening)
 option45('Import save',()=>{let input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async()=>{try{
-let v=JSON.parse(await input.files[0].text()),valid=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m
-if(!valid(v.xp,13)||!valid(v.wins,6)||!valid(v.egg,2)||!valid(v.skin,5)||!valid(v.coat,7)||!Array.isArray(v.skills)||v.skills.length!==3||!v.skills.every(x=>valid(x,13))||v.skills.reduce((a,b)=>a+b)>v.xp||typeof v.name!=='string'||typeof v.pet!=='string'||v.name.length>12||v.pet.length>8)throw Error()
+let v=readCareer58(await input.files[0].text())
 if(saved&&!confirm('Replace your current career?'))return
 hero=v;normalize45(hero);save();world('Career loaded.')
 }catch{alert('Unable to load this save file.')}};input.click()})
@@ -4103,7 +4138,17 @@ function scene(){
 
 function save(){
 saved=JSON.stringify(hero)
-try{localStorage.setItem(saveKey,saved);return 'Career saved in this browser.'}catch{return 'Session only. Browser storage unavailable.'}}
+try{
+ // A failed backup must never prevent a primary save.
+ if(durable58&&saved!==durable58){
+  try{localStorage.setItem(backup58,durable58)}catch{}
+ }
+ localStorage.setItem(saveKey,saved)
+ durable58=saved
+ saveNotice58('')
+ return 'Career saved in this browser.'
+}catch{saveNotice58(session58);return session58}
+}
 const disciplines=['Strength','Agility','Speed']
 let drill,startDrill,score,cue,count,miss,finished
 function stats(){migrate()
@@ -5230,9 +5275,23 @@ if(combo&&!v.blocked){
 }
 v.x=clamp47(v.x+(combo&&!v.blocked?distance*.35:distance))
 }}
+// Track the actual health change, including boss hazards and healing guards.
+function impact58(u,before,dt,absorbed){
+ if(u.hit58){
+  u.hit58.age+=dt
+  if(u.hit58.age>=.58)u.hit58=null
+ }
+ if(before!==u.h||absorbed){
+  const loss=before-u.h
+  const guarded=u.blocked&&u.flash>0
+  const text=absorbed?'WARD':guarded?loss<0?'GUARD +'+(-loss):'BLOCK':loss>0?'−'+loss:'+'+(-loss)
+  u.hit58={age:0,from:Math.max(before,u.h),text,safe:absorbed||guarded||loss<0}
+ }
+}
 function update(dt){
 if(pause)return
 if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.charge===100)return
+const beforeA=A.h,beforeB=B.h,ward=A.ward
 time=Math.max(0,time-dt);A.asc=Math.max(0,A.asc-dt)
 A.cast=Math.max(0,(A.cast||0)-dt);A.absorb=Math.max(0,(A.absorb||0)-dt)
 B.bind=Math.max(0,(B.bind||0)-dt)
@@ -5272,6 +5331,8 @@ if(B.x-A.x<ring47.gap){
 }
 
 if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.h&&(!B.h||(!time&&A.h>B.h))){B.h=Math.max(1,B.h);time=Math.max(8,time);A.charge=100;return}
+impact58(A,beforeA,dt,ward&&A.absorb>0&&!A.ward)
+impact58(B,beforeB,dt,false)
 if(A.h&&B.h&&time)flush57(dt)
 if(!A.h||!B.h||!time){
 clear57()
@@ -5535,12 +5596,16 @@ function battleHUD50(t){
   c.fillStyle='#030717';c.fillText(s,x,y+2,max)
   c.fillStyle=color;c.fillText(s,x,y,max)
  }
- function gauge(x,y,w,h,value,colors,segments){
+ function gauge(x,y,w,h,value,colors,segments,hit){
   c.save();c.translate(x,y)
   const cut=h*.32
   const frame=[[0,0],[w,0],[w-cut,h],[0,h]]
   shape(frame,'#080f20','#627083',2);c.clip()
   const fill=w*Math.max(0,Math.min(1,value))
+  if(hit&&hit.from>value){
+   const fade=Math.max(0,1-Math.max(0,hit.age-.14)/.44)
+   rect(fill,0,(hit.from-value)*w*fade,h,'#ffad63')
+  }
   rect(0,0,fill,h,gradient(0,h,colors))
   rect(0,1,fill,2,'#ffffff65')
   if(fill>2&&fill<w)rect(fill-2,0,2,h,'#ffffffba')
@@ -5570,7 +5635,7 @@ function battleHUD50(t){
 
 
   c.restore()
-  gauge(97,35,309,19,u.h/u.maxHP,low?['#ffb65b','#ff5845','#b61338']:['#c1ff99','#51df8d','#189c70'],10)
+  gauge(97,35,309,19,u.h/u.maxHP,low?['#ffb65b','#ff5845','#b61338']:['#c1ff99','#51df8d','#189c70'],10,u.hit58&&{age:u.hit58.age,from:u.hit58.from/u.maxHP})
   gauge(97,61,295,11,u.e/100,['#9decff','#3db8fa','#3362bf'],4)
   if(!solo)for(let j=0;j<2;j++){
    const x=376-j*23
@@ -5585,6 +5650,26 @@ function battleHUD50(t){
   shape([[x,57],[x+6,57],[x+2,64],[x+7,64],[x-4,77],[x-1,68],[x-6,68]],'#aeeaff','#0e2444')
  }
  shape([[391,-3],[569,-3],[548,55],[527,84],[433,84],[412,55]],gradient(0,84,['#43516a','#192338','#080f1f']),metal,3)
+ if(state==='live'){
+  // Anchor cues to each fighter's HUD so large sprites never cover them.
+  function cue(x,y,word,color,progress){
+   const w=Math.max(94,word.length*16+32),left=x-w/2
+   shape([[left-6,y-18],[left+w+6,y-18],[left+w-3,y+18],[left+3,y+18]],'#081328ee',color,2)
+   text(word,x,y+7,23,color,w-8)
+   if(progress!=null)rect(left+5,y+13,(w-10)*progress,4,color)
+  }
+  for(const u of [A,B]){
+   const h=u.hit58
+   if(!h)continue
+   c.save()
+   c.globalAlpha=Math.min(1,(.58-h.age)/.16)
+   cue(u===A?170:790,119-Math.min(12,h.age*45),h.text,h.safe?'#85ffdf':'#ffdf99')
+   c.restore()
+  }
+  if(B.attack&&!B.done){
+   cue(618,109,B.heavy?'HEAVY':'QUICK',B.heavy?'#ff9475':'#ffe48f',Math.min(1,2*(1-B.attack/B.duration)))
+  }
+ }
  const seconds=Math.max(0,Math.ceil(time))
  text(Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'),480,43,40,seconds<=10?'#ff8066':white)
  text(duel40?'FINAL':'ROUND '+round,480,70,17,'#ffda89',105)
