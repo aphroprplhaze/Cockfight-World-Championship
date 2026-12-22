@@ -943,7 +943,10 @@ function lightning49(t,life,x){
 function bird(right,t,actor,venueIndex=stage){
 let u=actor||(right?B:A),sign=right?-1:1,rush=u.attack?Math.sin(Math.PI*u.attack/u.duration):0
 let moving=u.walk&&!u.attack&&!u.guard&&!u.stun
-let pose=poses.length<6?0:u.stun>.21?3:u.attack&&rush>.52?(u.heavy?3:2):moving&&Math.floor(t/110)%2?1:0
+const live59=state==='live'&&!actor
+const step=live59?(u.step59||0):t*Math.PI/110
+const stride=live59?(u.run59||0):+moving
+let pose=poses.length<6?0:u.stun>.21?3:u.attack&&rush>.52?(u.heavy?3:2):stride>.35&&Math.sin(step)<0?1:0
 if(!right&&(career||state==='podium'||u.asc)&&extras18.length===3){
 
  if(u.pose18!=null)pose=u.pose18
@@ -965,18 +968,26 @@ if((wizard&&u===A)||(u===B&&(u.fused||trial37===2))){
  X-=sign*20*crowd*(1-rush)
 }
 let fly=u.air||0
-let lift=fly+(u.combo==='sweep'?-12*rush:fly?4*Math.sin(t/63):u.combo?0:u.heavy?rush*47:rush*4)+(moving&&!fly?Math.abs(Math.sin(t/70))*9:0)
+let lift=fly+(u.combo==='sweep'?-12*rush:fly?4*Math.sin(t/63):u.combo?0:u.heavy?rush*47:rush*4)+(!fly?stride*Math.abs(Math.sin(step))*9:0)
 if(u.flash>0){let h=1-u.flash/.24
 for(let j=0;j<9;j++){let angle=j*2.4;oval(X+sign*83+Math.cos(angle)*h*93,246-fly+Math.sin(angle)*h*75,9*(1-h),5*(1-h),u.blocked?mint:j%2?gold:white)}}
 if(!fly&&(moving||u.heavy&&u.attack))for(let j=0;j<4;j++){let q=(t/360+j/4)%1;oval(X-sign*(43+q*81),356-q*18,13*q,7*q,'#ffdfae88')}
 const camera49=u===A&&fx&&!fx.bolt&&fx.form===0?c.getTransform():null
 if(rex38&&u===B)oval(X+134,361,189,18,'#29184477');else if((!holy&&!wizard)||state!=='rise')oval(u.air?u.x:X,361,103-fly*.27,13-fly*.03,fly?'#29184466':'#50213d99')
-c.save();c.translate(X,359-lift);c.scale(sign,1);if(fly){
+c.save();c.translate(X,359-lift);c.scale(sign,1)
+if(live59){
+ const landing=u.land?.085*Math.sin(Math.PI*Math.min(1,u.land/.22)):0
+ const brace=pose===4?0:.14*(u.brace59||0)
+ const tilt=sign*(u.lean59||0)*.07
+ c.rotate(tilt)
+ c.scale(1+landing*.6,1-landing-brace)
+}
+if(fly){
  let z=1-fly*(wizard?.00225:holy?.00165:.0009)
  c.scale(z,z)
  if(!u.attack&&!u.guard){c.rotate(.052*Math.sin(t/63));c.scale(1,1+.035*Math.sin(t/63))}}
 if(u.combo==='sweep')c.scale(1+.12*rush,1-.37*rush)
-if(!(rex38&&u===B))c.rotate((u.combo==='dive'?.47:u.heavy?.16:-.08)*rush-u.stun*.64);if(u.guard&&pose!==4)c.scale(1,.86)
+if(!(rex38&&u===B))c.rotate((u.combo==='dive'?.47:u.heavy?.16:-.08)*rush-u.stun*.64);if(!live59&&u.guard&&pose!==4)c.scale(1,.86)
 if(u.guard&&!wizard){rect(99,-149,10,103,mint);rect(88,-142,7,90,white)}
 if(state!=='live'&&!right&&!u.combo&&u.attack&&u.heavy&&!u.done)label('!',48,-220,40,gold)
 if(state!=='live'&&!right&&u.flash>0)label(u.blocked?'BLOCK':'✦',56,-215,30,white)
@@ -5210,7 +5221,7 @@ function claw29(){
  A.heavy=true;A.done=false;A.e-=cost
  A.attack=A.duration=dive?.56:.44
  A.wait=dive?.94:.76;A.recovery57=A.wait
- tone(dive?460:250,0,.12,.08);tone(120,.14,.15,.07)
+ combatSound59('swing',A)
 }
 function wind29(u,t){
  if(u.land)for(let j of [-1,1])for(let i=0;i<4;i++){
@@ -5234,10 +5245,82 @@ function wind29(u,t){
  c.restore()
 }
 
+// Use simulated time and actual travel so steps stay planted at the rails.
+function motion59(u,oldX,dt){
+ const distance=u.walk&&!u.attack&&!u.stun&&!u.air&&!u.slideTime?u.x-oldX:0
+ u.walk=Math.abs(distance)>.001
+ const stride=u.walk&&!u.guard
+ if(stride)u.step59=((u.step59||0)+Math.min(Math.abs(distance),dt*360)*Math.PI/30)%(2*Math.PI)
+ const ease=1-Math.exp(-dt*22)
+ u.run59=(u.run59||0)+(+stride-(u.run59||0))*ease
+ u.lean59=(u.lean59||0)+((stride?Math.sign(distance):0)-(u.lean59||0))*ease
+ u.brace59=(u.brace59||0)+(+u.guard-(u.brace59||0))*ease
+}
+
+// Commit to a short breather instead of reversing direction on each stamina tick.
+function footwork59(gap,dt){
+ if(B.stun||B.attack||B.slideTime)return 0
+ if(B.e<16&&!B.rest59)B.rest59=.62
+ if(B.rest59){
+  B.rest59=Math.max(0,B.rest59-dt)
+  if(B.e>=28)B.rest59=0
+  else if(gap<290&&B.x<right47-3)return .76
+  else return 0
+ }
+ // Step into peck range, then hold position until a meaningful gap opens.
+ if(gap<=196)B.close59=false
+ else if(gap>218)B.close59=true
+ return B.close59?(B.asc?-.96:-.62-stage*.12):0
+}
+
+let noise59
+function combatSound59(kind,u){
+ if(!ac||muted||pause||state!=='live'||ac.state!=='running')return
+ const t=ac.currentTime
+ const out=ac.createStereoPanner()
+ out.pan.value=Math.max(-.55,Math.min(.55,(u.x-center47)/1050))
+ out.connect(ac.destination)
+ function envelope(source,length,level,attack=.003){
+  const env=ac.createGain()
+  env.gain.setValueAtTime(0,t)
+  env.gain.linearRampToValueAtTime(level,t+attack)
+  env.gain.exponentialRampToValueAtTime(.0001,t+length)
+  source.connect(env).connect(out)
+ }
+ function pitch(from,to,length,level){
+  const o=ac.createOscillator()
+  o.type='triangle'
+  o.frequency.setValueAtTime(from,t)
+  o.frequency.exponentialRampToValueAtTime(to,t+length*.62)
+  envelope(o,length,level)
+  o.start(t);o.stop(t+length)
+ }
+ function air(from,to,length,level,attack){
+  if(!noise59){
+   noise59=ac.createBuffer(1,Math.ceil(ac.sampleRate*.32),ac.sampleRate)
+   const wave=noise59.getChannelData(0)
+   for(let i=0;i<wave.length;i++)wave[i]=Math.random()*2-1
+  }
+  const src=ac.createBufferSource(),filter=ac.createBiquadFilter()
+  src.buffer=noise59;filter.type='bandpass';filter.Q.value=.85
+  filter.frequency.setValueAtTime(from,t)
+  filter.frequency.exponentialRampToValueAtTime(to,t+length)
+  src.connect(filter);envelope(filter,length,level,attack)
+  src.start(t);src.stop(t+length)
+ }
+ switch(kind){
+  case 'swing':air(450,3600,u.heavy?.24:.13,.105,u.heavy?.12:.06);break
+  case 'block':air(5400,1700,.07,.23,.002);pitch(863,780,.12,.115);pitch(1400,1360,.095,.06);break
+  case 'heavy':air(2450,160,.17,.34,.002);pitch(170,45,.27,.26);pitch(380,76,.095,.12);break
+  case 'quick':air(3600,740,.085,.3,.002);pitch(355,108,.115,.205);break
+ }
+}
+
 function strike(u,heavy){
 let cost=heavy?34:15
 if(u.attack||u.wait>0||u.stun>0||u.guard||u.e<cost)return
 u.combo=null;u.heavy=heavy;u.e-=cost;u.attack=u.duration=heavy?.68:.32;u.wait=(heavy?.99:.46)*(u===A?Math.sqrt(80/f[4]):1)*(career&&u===A&&hero.skills[2]>=2?.76:1);u.done=false;u.recovery57=u.wait
+combatSound59("swing",u)
 }
 function tick(u,v,dir,dt){u.walk=!!dir
 for(let k of ['attack','wait','flash','stun'])u[k]=Math.max(0,u[k]-dt)
@@ -5257,7 +5340,8 @@ if(v===A&&A.ward){A.ward=false;A.absorb=.35;tone(988,0,.44);return}
 let smite=magic&&power()===1&&u.heavy
 v.blocked=duel40&&v===B&&B.cast24>0&&!combo||!smite&&combo!=='sweep'&&v.guard&&v.e>=10
 if(smite||combo==='sweep')v.guard=false
-if(combo&&!v.blocked){tone(75,0,.2);v.cast24=0;v.bind=0}
+combatSound59(v.blocked?'block':u.heavy?'heavy':'quick',v)
+if(combo&&!v.blocked){v.cast24=0;v.bind=0}
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
 if(v.blocked){v.e=Math.max(0,v.e-10);if(career&&v===A&&hero.skills[1]>=2)v.h=Math.min(v.maxHP,v.h+5)}
 else{v.attack=0;v.combo=null;v.stun=duel40&&v===B?(u.heavy?.28:.14):magic&&u.heavy?.68:u.heavy?.36:.17}
@@ -5291,7 +5375,7 @@ function impact58(u,before,dt,absorbed){
 function update(dt){
 if(pause)return
 if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.charge===100)return
-const beforeA=A.h,beforeB=B.h,ward=A.ward
+const beforeA=A.h,beforeB=B.h,ward=A.ward,oldA=A.x,oldB=B.x
 time=Math.max(0,time-dt);A.asc=Math.max(0,A.asc-dt)
 A.cast=Math.max(0,(A.cast||0)-dt);A.absorb=Math.max(0,(A.absorb||0)-dt)
 B.bind=Math.max(0,(B.bind||0)-dt)
@@ -5316,9 +5400,9 @@ if(duel31===2){
 }
 if(B.diablo)curse24(dt)
 B.guard=!B.swoop&&!B.cast24&&!B.attack&&!B.stun&&B.e>=10&&A.attack>0&&A.attack<A.duration*(career?.32+stop*.028:.43+stage*.085)&&!A.done
-if(!B.swoop&&!B.cast24&&!B.bind&&!B.wait&&gap<250&&Math.random()<dt*(duel40?(B.enraged?3.6:2.9):career?1.1+stop*.83:1.7+stage*1.4))strike(B,gap>222||Math.random()<.54)
+if(!B.swoop&&!B.cast24&&!B.bind&&!B.wait&&!B.rest59&&gap<250&&Math.random()<dt*(duel40?(B.enraged?3.6:2.9):career?1.1+stop*.83:1.7+stage*1.4))strike(B,gap>222||Math.abs(A.air-B.air)>83||Math.random()<.54)
 tick(A,B,+(keys.has('arrowright')||keys.has('d'))-+(keys.has('arrowleft')||keys.has('a')),dt)
-if(B.swoop||B.bind||B.cast24){B.walk=false;for(let k of ["wait","flash","stun"])B[k]=Math.max(0,B[k]-dt)}else tick(B,A,B.e<16?1:gap>195?B.asc?-.96:-.62-stage*.12:0,dt)
+if(B.swoop||B.bind||B.cast24){B.walk=false;for(let k of ["wait","flash","stun"])B[k]=Math.max(0,B[k]-dt)}else tick(B,A,footwork59(B.x-A.x,dt),dt)
 if(B.slideTime>0){
  const remaining=Math.max(0,B.slideTime-dt)
  const next=B.slide*(remaining/B.slideTime)**2
@@ -5331,6 +5415,7 @@ if(B.x-A.x<ring47.gap){
 }
 
 if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.h&&(!B.h||(!time&&A.h>B.h))){B.h=Math.max(1,B.h);time=Math.max(8,time);A.charge=100;return}
+motion59(A,oldA,dt);motion59(B,oldB,dt)
 impact58(A,beforeA,dt,ward&&A.absorb>0&&!A.ward)
 impact58(B,beforeB,dt,false)
 if(A.h&&B.h&&time)flush57(dt)
