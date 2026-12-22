@@ -167,6 +167,26 @@ main:has(#pad:not([hidden]))>p{min-height:2.9em;margin:10px auto}
 #log61{width:min(540px,92vw);color:#ffe4aa;font:600 18px system-ui}
 #log61 div{max-height:55vh;text-align:left;overflow:auto;color:white;font:500 16px/1.45 system-ui;padding:0 14px;margin:15px 0}
 #log61 b{display:block;color:#83f4db;font-size:13px;margin-top:15px}
+.report63{flex:1 0 100%;display:grid;grid-template-columns:repeat(5,1fr);width:100%;background:linear-gradient(115deg,#192d47,#0c1b33);border:1px solid #85724f;border-radius:12px;padding:10px 0 14px;color:#bed6e6;font:600 clamp(10px,1.7vw,14px) system-ui}
+.report63 strong{grid-column:1/-1;color:#ffda8d;letter-spacing:.1em;font-size:14px;margin-bottom:9px}
+.report63 div+div{border-left:1px solid #ffffff26}
+.report63 b{display:block;font:850 clamp(14px,2.4vw,24px) system-ui;color:#edffff}
+.headline45{overflow:hidden;isolation:isolate}
+@media(prefers-reduced-motion:no-preference){
+ .headline45:before,.headline45:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+ .headline45:before{background:inherit;animation:drift63 17s ease-in-out infinite alternate;transform-origin:70% 50%}
+ .headline45:after{background:radial-gradient(circle at 15% 36%,#fff4be 1px,transparent 3px) 0 0/123px 131px,radial-gradient(circle at 75% 52%,#ffb861 1px,transparent 2px) 0 0/93px 91px;opacity:.62;animation:sparks63 11s linear infinite;mask-image:linear-gradient(90deg,transparent 28%,black 78%)}
+ .report63{animation:enter63 .36s ease-out}
+}
+@keyframes drift63{to{transform:scale(1.075)}}
+@keyframes sparks63{to{background-position:123px -393px,93px -364px}}
+@keyframes enter63{from{transform:translateY(8px)}}
+main:has(.report63){display:flex;flex-direction:column;align-items:center}
+main:has(.report63)>canvas{order:-3}
+main:has(.report63)>section{order:-2;width:100%;margin:18px 0 0}
+main:has(.report63)>p{order:-1;margin:8px auto;min-height:1.5em}
+main:has(.report63)>small{display:none}
+main:has(.report63)>#extra{margin-top:12px}
 </style><main><h1>COCKFIGHT</h1><header>★ WORLD CHAMPIONS ★</header><canvas width=960 height=480></canvas>
 <p aria-live=polite></p><nav hidden></nav><button id=main></button><button hidden id=extra></button><div id=pad hidden><button data-k=arrowleft>A ←</button><button data-k=arrowright>D →</button><button data-k=j>J PECK</button><button data-k=k>K CLAW</button><button data-k=l>L GUARD</button><button data-k=f>F ASCEND</button><button data-k=arrowup>SPACE ↑ FLY</button><button data-k=arrowdown>S ↓ LAND</button><button data-k=combo>S+K SWEEP</button><button hidden data-k=g>G FLUTE</button></div><small>WIN TWO ROUNDS  /  90 SEC EACH  /  F TO ASCEND</small></main>
 <script>
@@ -421,7 +441,7 @@ function setup(edit=false){
   hero.name=input.value.trim()||'Alex'
   checkChoice((edit?'Save this look for ':'Begin the story as ')+hero.name+'?',()=>{
    if(edit){save();return world('Trainer updated.')}
-   line=0;choice=1;scene()
+   line=0;choice=1;chapter63(0,scene)
   })
  })
  add(find('.endrow'),'Back',()=>{hero=previous;edit?world():home()})
@@ -827,7 +847,7 @@ function curse24(dt){
  if(Math.abs(A.x-B.mark)>110)return
  if(A.ward){A.ward=false;A.absorb=.35;return}
  A.blocked=A.guard&&A.e>=10;A.flash=.24
- if(A.blocked)A.e-=10
+ if(A.blocked){totals63.blocks++;A.e-=10}
  else{A.h=Math.max(0,A.h-(duel40?16:23));A.stun=.34;A.attack=0}
  if(!A.asc)A.charge=Math.min(100,A.charge+15)}
 function pit24(t){
@@ -1171,6 +1191,7 @@ const beats56={
  glory:[[0,6,8,11],[4,12,15]]
 }
 function cue56(){
+ if(state==='versus')return 'stadium'
  if(state==='intro')return 'opening'
  if(state==='rise')return 'rise'
  if(state==='live')return duel40?'diego':A.asc?'rise':rex38||eagle42||trial37>1||trial34===3||bout36===2?'boss':'fight'
@@ -1946,7 +1967,7 @@ function scene42(i,replay=false){
  return world('The actual end • Replay Kingdom Cock in Story Theater.')}
  if(i!==6||replay)return scene42(i+1,replay)
  eagle42=true;stage=1;stop=4;mission=-1;team=[['Liberty','BALD EAGLE']]
- panel.replaceChildren();foot.hidden=false;reset()}
+ panel.replaceChildren();foot.hidden=false;versus63()}
  const advance=button(i===0?'Skip credits':i===6&&!replay?'Battle • Bald Eagle':i===20?replay?'Scene list':'Finish story':'Next ▶',next)
  if(i===19)advance.disabled=true
  if(i&&(i!==7||replay))button('◀ Back',()=>scene42(i===19?17:i-1,replay))
@@ -2256,7 +2277,7 @@ function scene40(i,replay=false){
  return world('Chapter 9 complete. Return to the barn for the epilogue.')}
  if(i!==28||replay)return scene40(i+1,replay)
  duel40=true;stage=1;stop=5;mission=-1;team=[['Diego','DIABLO']]
- panel.replaceChildren();foot.hidden=false;reset()}
+ panel.replaceChildren();foot.hidden=false;versus63()}
  const advance=button(i===end40-1?replay?'Scene list':'World map':i===28&&!replay?'Final battle • Diego':i===38?'Play the flute':'Next ▶',next)
  if(i&&(i!==29||replay))button('◀ Back',()=>scene40(i-1,replay))
  const gate=[7,13,22,28,37,38,40,41,45,48].find(k=>k>=i)
@@ -2552,7 +2573,7 @@ function scene38(i,replay=false,beat=false){
  return world('Chapter 8 complete • One training slot earned. Press G or tap Flute in combat to call the flock.')}
  if(i!==30||replay)return scene38(i+1,replay)
  rex38=true;stage=1;stop=3;mission=-1;team=[['Cretaceous','T. REX']]
- panel.replaceChildren();foot.hidden=false;reset()}
+ panel.replaceChildren();foot.hidden=false;versus63()}
  const advance=button(i===end38-1?'Everything... and More':i===script38.length-1?replay?'Scene list':'End Chapter 8':i===30&&!replay?'Fight • Tyrannosaurus':i===25?'Play the flute':'Next ▶',next)
  if(beat&&i===45){
  advance.disabled=true
@@ -2584,7 +2605,7 @@ function stamp38(dt){
  B.stamp=6.5;tone(62,0,.45)
  if(A.air>42)return
  if(A.ward){A.ward=false;A.absorb=.35;return}
- A.blocked=A.guard;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:15))
+ A.blocked=A.guard;if(A.blocked)totals63.blocks++;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:15))
  if(!A.guard)A.stun=.21}}
 function won38(win,tie){
  if(!win)return show('retry',tie?'Draw. Try again.':'The Tyrannosaurus wins. Try flying over its stomp.','RETRY')
@@ -2740,7 +2761,7 @@ function scene37(i,replay=false){
  if(!fight||replay)return scene37(i+1,replay)
  trial37=fight;stage=1;stop=fight===3?5:3;mission=-1
  team=[fight===3?['Diego','DIABOLOS']:['Maria',fight===1?'SPIRIT':'MARIA']]
- panel.replaceChildren();foot.hidden=false;reset()}
+ panel.replaceChildren();foot.hidden=false;versus63()}
  button(i===38?replay?'Scene list':'End Chapter 7':fight&&!replay?['','Fight • Maria','Fight • Fused Maria','Fight • Diego'][fight]:'Next ▶',next)
  if(i&&(replay||![24,26,29].includes(i)))button('◀ Back',()=>scene37(i-1,replay))
  const gate=[23,25,27,28,32,38].find(k=>k>=i)
@@ -2940,7 +2961,7 @@ function scene36(n,j=1,replay=false){
  if(n===2||n===3){
  bout36=n-1;stop=3;stage=1;mission=-1;team=[['Anastasia','THALASSA']]
  hero.gate36=true;hero.athens36=n;save()
- panel.replaceChildren();foot.hidden=false;reset();return}
+ panel.replaceChildren();foot.hidden=false;versus63();return}
 
  hero.athens36=n+1;hero.gate36=false;save()
  if(n===5)return world('Chapter 6 complete • Diego has seized the title. One training slot earned.')
@@ -2976,7 +2997,7 @@ function tide36(dt){
  tone(80,0,.28)
  if(A.air>56)return
  if(A.ward){A.ward=false;A.absorb=.35;return}
- A.blocked=A.guard;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:16));if(!A.guard)A.stun=.26}}
+ A.blocked=A.guard;if(A.blocked)totals63.blocks++;A.flash=.24;A.h=Math.max(0,A.h-(A.guard?2:16));if(!A.guard)A.stun=.26}}
 function surf36(t){
  let u=B.surge;if(!u)return
  let x=u>.66?B.x-90:B.x-90-(B.x-90-A.x)*((.66-u)/.36)
@@ -3153,7 +3174,7 @@ function scene35(i,replay=false){
  if(!replay&&(i===6||i===7)){
  match35=i===6?1:2;stop=match35+1;stage=1;mission=-1
  team=[match35===1?['Juan','CINDER']:['Jose','GALE']]
- hero.flight35=i;save();panel.replaceChildren();foot.hidden=false;reset();return}
+ hero.flight35=i;save();panel.replaceChildren();foot.hidden=false;versus63();return}
  scene35(i+1,replay)}
  button(i===20?replay?'Scene list':'End Chapter 5':!replay&&i===6?'Fight Juan':!replay&&i===7?'Fight Jose':i===16?'God Ascension':i===17?'Skip cinematic':'Next ▶',next)
  if(i&&(replay||i!==7&&i!==8))button('◀ Back',()=>scene35(i-1,replay))
@@ -3388,7 +3409,7 @@ function scene34(n,i=0,replay=false){
  stop=trial34===1?1:2;stage=0;mission=-1
  team=[trial34===1?['Don Pepe','JUDGE']:['King Tut',trial34===2?'MUMMY':'HORUS']]
  hero.egypt=n;hero.atGate34=true;save()
- panel.replaceChildren();foot.hidden=false;reset();return}
+ panel.replaceChildren();foot.hidden=false;versus63();return}
  hero.egypt=n+1;hero.atGate34=false;save();scene34(n+1)}
  button(!last?'Next ▶':replay?n===7?'Scene list':'Next scene':['Fight Pepe','Fly to Egypt','Enter the tomb','Fight King Tut','Face God Ascension','Resume battle','The Maleficarum','End Chapter 4'][n],()=>last?finish():scene34(n,i+1,replay))
  if(i)button('◀ Back',()=>scene34(n,i-1,replay))
@@ -4074,7 +4095,7 @@ function scene31(n,j=1,replay=false){
  if(n===3||n===5){
  duel31=n===3?1:2
  team=[duel31===1?['Lautaro','PAMPA']:['Diego','SPUD']]
- panel.replaceChildren();foot.hidden=false;reset();return}
+ panel.replaceChildren();foot.hidden=false;versus63();return}
  hero.choloma=Math.max(hero.choloma||0,n+1)
 
  save()
@@ -4211,7 +4232,7 @@ function scene30(n,j=0,replay=false){
  if(replay)return n===6?library():scene30(n+1,0,true)
  if(n===1||n===4){
  rival30=n===1;lit30=false;team=[rival30?['Diego','SPUD']:route[0].slice(1,4)]
- panel.replaceChildren();foot.hidden=false;reset();return}
+ panel.replaceChildren();foot.hidden=false;versus63();return}
  if(n===6){checkpoint30(7);return world('Chapter 1 complete. One training slot earned.')}
  if(n===3){checkpoint30(4);return scene30(4)}
 
@@ -4613,7 +4634,7 @@ function exitFilm(){
 if(archive)return reel===0?roll(1,true):library()
 if(reel===0){
  hero.rescue32='battle';save()
- team=[quests[0].slice(1,4)];panel.replaceChildren();foot.hidden=false;reset();return}
+ team=[quests[0].slice(1,4)];panel.replaceChildren();foot.hidden=false;versus63();return}
 delete hero.rescue32;save();return world('Chapter 3 complete. Rosa is safe. One training slot earned.')}
 
 
@@ -4773,7 +4794,7 @@ function power(){return duel40?2:trial37?(trial37===3?2:1):bout36?bout36-1:match
 function mode(){return ['SOLAR','GOD','FUSION'][power()]}
 function summon(){
 if(!career||duel40||rex38||!hero.flute38||used||state!=='live')return
-if(hero.flute38)song38();used=true;flockAt=performance.now();B.h=Math.max(0,B.h-42);B.stun=1
+if(hero.flute38)song38();used=true;flockAt=performance.now();totals63.damage+=Math.min(42,B.h);B.h=Math.max(0,B.h-42);B.stun=1
 ;[440,550,660,880].forEach((v,i)=>tone(v,.12*i,.35))}
 // The existing scene checkpoints are the only source of campaign progress.
 let replayIntro44=false
@@ -4808,7 +4829,7 @@ function part44(i){return ({0:'Prologue',10:'Epilogue',11:'Post-credits'})[i]||'
 function library(){
  replayIntro44=false
  screen('library','Replay completed chapters without changing your save.')
- journey44.slice(0,current44()).forEach(([title,,,,,,watch],i)=>button(part44(i)+' • '+title,watch))
+ journey44.slice(0,current44()).forEach(([title,,,,,,watch],i)=>button(part44(i)+' • '+title,()=>chapter63(i,watch,true)))
  button('World map',()=>world())
 }
 function world(msg=''){
@@ -4842,7 +4863,7 @@ function world(msg=''){
   find('h3').textContent=i===11&&!done?'One Last Scene':title
   find('.place').textContent=locked?'Complete '+part44(i-1)+' to unlock':place
   play.textContent=locked?'Back to '+part44(next):done?'Replay scenes  ↻':'Continue  ›'
-  play.onclick=locked?()=>select(next):done?watch:()=>start()
+  play.onclick=locked?()=>select(next):done?()=>chapter63(i,watch,true):()=>chapter63(i,start)
  }
  journey44.forEach(([title,,x,y],i)=>{
   if(i){
@@ -5284,6 +5305,7 @@ if(u>=1){A.asc=6;A.e=100;A.spent=false;state='live';if(trial34===3&&lesson34){le
 let freeze60=0,shake60=0,finish60=null
 const still60=matchMedia('(prefers-reduced-motion: reduce)')
 function parry60(){
+ totals63.perfect++
  A.parry60=0;A.counter60=.48;A.wait=0
  A.charge=Math.min(100,A.charge+(A.asc?0:19))
  B.attack=0;B.stun=.48;B.wait=Math.max(.48,B.wait)
@@ -5390,7 +5412,183 @@ c.restore()}
 
 
 
+// Presentation screens never run fighter simulation or consume match time.
+let card63,walkOn63,totals63
+function type63(text,x,y,size,color,max=900,italic=false){
+ c.save();c.font=(italic?'italic ':'')+'900 '+size+'px system-ui'
+ c.textAlign='center';c.fillStyle=color;c.shadowColor='#02091b';c.shadowBlur=6
+ c.fillText(text,x,y,max);c.restore()
+}
+function enter63(seconds){
+ return still60.matches?1:1-Math.pow(1-Math.min(1,Math.max(0,seconds)),3)
+}
+function motes63(t){
+ if(still60.matches)return
+ c.save()
+ for(let i=0;i<52;i++){
+  const a=(i*.328+t/(3000+i*87))%1
+  c.globalAlpha=.7*Math.sin(Math.PI*a)
+  c.fillStyle=i%4?gold:white
+  c.fillRect((i*157+a*60)%960,480-a*480,1+i%3,3+i%4)
+ }
+ c.restore()
+}
+function chapter63(index,start,replay=false){
+ const [title,place]=journey44[index]
+ const hidden=index===11&&!replay
+ screen('chapter63',part44(index)+'   •   '+(hidden?'One Last Scene':title))
+ card63={index,start,title:hidden?'One Last Scene':title,place,at:performance.now()}
+ button('Skip title  ›',continue63)
+ tone(147,0,.7,.08);tone(220,.13,.6,.065);tone(294,.26,.55,.06)
+}
+function continue63(){
+ if(!card63||state!=='rpg'||page!=='chapter63')return
+ const {start}=card63;card63=null;start()
+}
+function titleCard63(t){
+ const {index,title,place,at}=card63
+ const age=Math.max(0,(t-at)/1000),q=enter63(age/.68)
+ const image=journey44[index][4]
+ rect(0,0,960,480,'#09152b')
+ c.save();c.translate(480,240)
+ const z=still60.matches?1:1.12-.1*enter63(age/3)
+ c.scale(z,z)
+ if(!index&&landscape27.naturalWidth)c.drawImage(landscape27,2,2,883,439,-480,-240,960,480)
+ else if(image?.naturalWidth)c.drawImage(image,-480,-240,960,480)
+ c.restore()
+ const shade=c.createLinearGradient(0,0,0,480)
+ shade.addColorStop(0,'#06102830');shade.addColorStop(.64,'#071124c9');shade.addColorStop(1,'#050d1aff')
+ rect(0,0,960,480,shade);motes63(t)
+ c.save();c.globalAlpha=q;c.translate(0,(1-q)*44)
+ type63(part44(index).toUpperCase().split('').join(' '),480,231,25,gold)
+ type63(title,480,315,66,'#fff4d6',858,true)
+ const w=315*q
+ for(const sign of [-1,1])poly63(gold,480+sign*15,345,480+sign*w,345,480+sign*15,348)
+ poly63(gold,480,338,488,346,480,354,472,346)
+ type63(place.toUpperCase(),480,394,23,'#c8ecf3')
+ c.restore()
+ rect(0,475,960*Math.min(1,age/2.6),5,gold)
+ if(age>=2.6&&!document.hidden)continue63()
+}
+function versus63(){
+ reset()
+ walkOn63=performance.now()
+ pad.hidden=foot.hidden=true;b.hidden=extra.hidden=false
+ extra.textContent=career?'Return to map':'Change team'
+ show('versus',B.ai62.style.tip,'Fight  ›')
+ tone(110,0,.32,.12);tone(165,.12,.36,.08);tone(330,.28,.32,.08)
+}
+function fight63(){
+ if(state!=='versus')return
+ state='live';clear57();prev=performance.now()
+ b.hidden=extra.hidden=true;pad.hidden=foot.hidden=false;control21()
+}
+function teamName63(right){
+ if(!right)return [career?hero.name:f[5],f[0]]
+ return career?team[0]:[opponent51()[5],opponent51()[0]]
+}
+function lineup63(right,t,arrival){
+ const [coach,name]=teamName63(right)
+ const tint=right?'#ffad85':'#77f1ed'
+ const center=right?736:224
+ const big=right?(rex38||eagle42||duel40||trial37===2):A.asc&&power()===2
+ c.save()
+ c.translate((1-arrival)*(right?290:-290),0)
+ const spot=c.createRadialGradient(center,240,0,center,240,225)
+ spot.addColorStop(0,right?'#ff834995':'#47d3f585');spot.addColorStop(1,'#06132600')
+ rect(center-230,35,460,330,spot)
+ if(!big){
+  const pair=career?roster.find(r=>r[5]===coach):right?opponent51():f
+  c.save();c.globalAlpha=.91
+  if(!right&&career)drawTrainer45(0,A.asc?86:106,340,254,false)
+  else if(pair)trainer51(pair,right?854:106,340,254,right)
+  c.restore()
+ }
+ const x=right?(rex38?630:big?729:677):big?235:A.asc?287:279
+ const scale=right&&rex38?.74:big?.86:1.06
+ c.save();c.translate(x,355);c.scale(scale,scale)
+ c.translate(-(right?B:A).x,-359)
+ bird(right,t);c.restore()
+ type63(coach.toUpperCase(),center,395,25,tint,374)
+ type63(name.toUpperCase(),center,452,55,'#fff7e2',395,true)
+ c.restore()
+}
+const calls63={
+ Diego:'The Rival',Mateo:'The Butcher',Lautaro:'The Pride of Choloma',
+ Alejandro:'The Enforcer',Rosa:'The Rising Star','Don Pepe':'The Mentor',
+ 'King Tut':'Pharaoh of the Sands',Juan:'The First Twin',Jose:'The Second Twin',
+ Anastasia:'Reigning World Champion',Maria:'The Spirit Champion',
+ Diabolos:'The Dark Ascension',Fused:'The Fallen Brother',Rex:'King of the Cretaceous',Eagle:'Spirit of Liberty'
+}
+function renderVersus63(t){
+ const age=(t-walkOn63)/1000
+ const a=enter63(age/.52),b=enter63((age-.19)/.54),v=enter63((age-.44)/.32)
+ poly63('#05294cdc',0,0,540,0,420,480,0,480)
+ poly63('#461832dc',540,0,960,0,960,480,420,480)
+ for(let j=0;j<11;j++){
+  const x=j*101
+  poly63('#ffffff09',x,55,x+7,55,x-78,363,x-85,363)
+ }
+ poly63('#f2c781',536,0,542,0,422,480,416,480)
+ rect(0,360,960,120,'#061329ee')
+ rect(0,360,480,4,mint);rect(480,360,480,4,'#ff895b')
+ motes63(t)
+ lineup63(false,t,a);lineup63(true,t,b)
+ rect(0,0,960,54,'#061329f7')
+ const heading=career?'CAREER':'ARCADE   /   '+(stage+1)+' OF 3'
+ const billing=calls63[B.ai62.id]||B.ai62.style.move
+ type63(heading+'     ◆     '+billing.toUpperCase(),480,36,24,gold)
+ type63(B.ai62.style.move.toUpperCase(),480,476,18,gold,342)
+ c.save();c.translate(480,212);c.scale(v,v)
+ poly63(gold,-74,0,0,-86,74,0,0,86)
+ poly63('#0a162e',-68,0,0,-79,68,0,0,79)
+ type63('VS',-3,21,62,'#fff0b7',110,true)
+ c.restore()
+}
+function scores63(){
+ return {attempts:0,hits:0,damage:0,blocks:0,perfect:0}
+}
+function results63(win,tie,single){
+ const complete=single||A.w===2||B.w===2
+ const report=document.createElement('div')
+ report.className='report63'
+ const title=document.createElement('strong')
+ title.textContent=(complete?'MATCH TOTALS':'TOTALS  •  R'+round)+'   /   '+(tie?'DRAW':win?'VICTORY':'DEFEAT')+(single?'':'     •     '+A.w+' – '+B.w)
+ report.append(title)
+ const {hits,attempts,damage,blocks,perfect}=totals63
+ for(const [name,value] of [['Landed',hits+' / '+attempts],['Accuracy',attempts?Math.round(hits*100/attempts)+'%':'—'],['Damage',damage],['Blocks',blocks],['Perfect',perfect]]){
+  const cell=document.createElement('div'),amount=document.createElement('b')
+  amount.textContent=value;cell.append(amount,name);report.append(cell)
+ }
+ report.title='Cumulative match stats. Landed counts unblocked strikes. Damage includes flute hits. Blocks include perfect blocks.'
+ panel.replaceChildren(report)
+}
+function loss63(t){
+ const [coach,name]=teamName63(true)
+ rect(0,0,960,480,'#0b0e24bc')
+ const q=enter63((t-walkOn63)/480)
+ const halo=c.createRadialGradient(708,237,0,708,237,258)
+ halo.addColorStop(0,'#fa824778');halo.addColorStop(1,'#72194100')
+ rect(450,0,510,480,halo)
+ c.save();c.translate(711+220*(1-q),375)
+ const z=rex38?.77:duel40||trial37===2?.94:1.32
+ c.scale(z,z);c.translate(-B.x-(rex38?122:0),-359)
+ bird(true,t);c.restore()
+ rect(0,89,480,300,'#0a1529ef');rect(0,89,480,3,'#fa9169');rect(0,386,480,3,'#fa9169')
+ type63(coach.toUpperCase(),240,148,26,gold,420)
+ type63(A.h===B.h?'DRAW':'DEFEAT',240,239,83,'#fff1da',420,true)
+ type63(name,240,288,29,'#ffaf8f',425)
+ type63(B.ai62.style.move.toUpperCase(),240,347,21,white)
+}
+function poly63(color,...points){
+ c.beginPath()
+ for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
+ c.closePath();c.fillStyle=color;c.fill()
+}
+
 function reset(){
+ panel.replaceChildren()
+ if(state!=='round'||!totals63)totals63=scores63()
 fast61=false;freeze60=shake60=0;finish60=null
 foot.textContent=eagle42?'ONE BOUT  /  HOLD L TO GUARD THE DIVE':duel40?'FINAL BATTLE  /  F VORTEX  /  MOVE OR GUARD AGAINST HELLFIRE':rex38?'ONE BOUT  /  SPACE TO FLY  /  L TO GUARD':trial37||bout36?'WIN THIS BOUT  /  90 SECONDS':'WIN TWO ROUNDS  /  90 SEC EACH  /  F TO ASCEND'
 
@@ -5438,6 +5636,7 @@ function claw29(){
  let dive=A.air>0,cost=dive?26:24
  if(A.wait||A.attack||A.stun||A.guard||A.e<cost)return
  if(B.ai62?.id==='Maria')B.ai62.memory=''
+ totals63.attempts++
  A.fromX=A.x;A.fromAir=A.air;A.combo=dive?'dive':'sweep'
  A.heavy=true;A.done=false;A.e-=cost
  A.attack=A.duration=dive?.56:.44
@@ -5689,7 +5888,7 @@ function combatSound59(kind,u){
 function strike(u,heavy){
 let cost=heavy?34:15
 if(u.attack||u.wait>0||u.stun>0||u.guard||u.e<cost)return
-if(u===A)observe62(heavy)
+if(u===A){observe62(heavy);totals63.attempts++}
 u.combo=null;u.heavy=heavy;u.e-=cost;u.attack=u.duration=heavy?.68:.32;u.wait=(heavy?.99:.46)*(u===A?Math.sqrt(80/f[4]):1)*(career&&u===A&&hero.skills[2]>=2?.76:1);u.done=false;u.recovery57=u.wait
 combatSound59("swing",u)
 }
@@ -5710,10 +5909,12 @@ if(Math.abs(u.x-v.x)>(magic?(u.heavy?600:430):u.heavy?(career&&u===A&&hero.skill
 if(v===A&&A.ward){A.ward=false;A.absorb=.35;tone(988,0,.44);return}
 let smite=magic&&power()===1&&u.heavy
 v.blocked=duel40&&v===B&&B.cast24>0&&!combo||!smite&&combo!=='sweep'&&v.guard&&v.e>=10
+if(v===A&&v.blocked)totals63.blocks++
 if(v===A&&v.blocked&&A.parry60>0&&!A.stun){parry60();return}
 if(!v.blocked&&u.heavy){freeze60=.052;shake60=.16}
 if(smite||combo==='sweep')v.guard=false
 if(v===B&&v.blocked&&B.ai62?.id==='King Tut'&&B.ai62.phase==='tell')B.ai62.timer=0
+if(u===A&&!v.blocked)totals63.hits++
 combatSound59(v.blocked?'block':u.heavy?'heavy':'quick',v)
 if(combo&&!v.blocked){v.cast24=0;v.bind=0}
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
@@ -5787,7 +5988,8 @@ if(B.x-A.x<ring47.gap){
  B.x=A.x+ring47.gap
 }
 
-if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.h&&(!B.h||(!time&&A.h>B.h))){B.h=Math.max(1,B.h);time=Math.max(8,time);A.charge=100;return}
+if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.h&&(!B.h||(!time&&A.h>B.h))){B.h=Math.max(1,B.h);totals63.damage+=Math.max(0,beforeB-B.h);time=Math.max(8,time);A.charge=100;return}
+totals63.damage+=Math.max(0,beforeB-B.h)
 motion59(A,oldA,dt);motion59(B,oldB,dt)
 impact58(A,beforeA,dt,ward&&A.absorb>0&&!A.ward)
 impact58(B,beforeB,dt,false)
@@ -5808,6 +6010,8 @@ A.air=A.vy=0;A.combo=null
 let win=A.h>B.h,tie=A.h===B.h
 if(!tie)(win?A:B).w++
 const single=career&&(eagle42||duel40||rex38||trial37||bout36)
+walkOn63=performance.now()
+results63(win,tie,single)
 if(win&&(single||A.w===2))return celebrate46(single)
 resolve46(win,tie)
 }
@@ -5849,12 +6053,12 @@ function leavePodium46(){
  podium46=null
  if(career)return resolve46(true,false)
  if(stage===2){state='champ';return choose()}
- state='next';foot.hidden=false;reset()
+ state='next';foot.hidden=false;versus63()
 }
 function renderPodium46(t){
  const {start,opponent,score,title,winner}=podium46
  const s=Math.max(0,(t-start)/1000)
- if(career&&s>=3){leavePodium46();return}
+ // Wait for Continue so the player can review match totals.
  const enter=1-Math.pow(1-Math.min(1,s/.48),3)
  const color=c.createLinearGradient(0,0,950,300)
  color.addColorStop(0,'#050d22');color.addColorStop(.5,'#091a36ed');color.addColorStop(1,'#27162e77')
@@ -5889,14 +6093,15 @@ function renderPodium46(t){
  label(f[0]+'  /  '+opponent,240,286,24,mint)
  label(score+(B.h?'DECISION':'KNOCKOUT'),240,344,24,white)
  c.restore()
- if(career)rect(0,476,960*(1-s/3),4,gold)
+
 }
 
 b.onclick=()=>{
+if(state==='versus')return fight63()
 if(state==='podium')return leavePodium46()
 if(state==='splash')return opening()
 if(['intro','champ'].includes(state))return choose()
-if(state==='select')return checkChoice('Enter the arcade circuit with '+f[5]+' and '+f[0]+'?',()=>{panel.replaceChildren();foot.hidden=false;menu.hidden=extra.hidden=true;reset()})
+if(state==='select')return checkChoice('Enter the arcade circuit with '+f[5]+' and '+f[0]+'?',()=>{panel.replaceChildren();foot.hidden=false;menu.hidden=extra.hidden=true;versus63()})
 panel.replaceChildren();foot.hidden=false;menu.hidden=extra.hidden=true;reset()}
 
 // Keep keyboard keys and captured pointers independent, including two fingers on one key.
@@ -6020,6 +6225,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)focusLost57
 
 window.onkeydown=e=>{
  if(box.open||history61.open||state==='ko')return
+ if(state==='rpg'&&page==='chapter63'&&e.code==='Space'){e.preventDefault();if(!e.repeat)continue63();return}
  if((e.key==='Escape'||e.key.toLowerCase()==='p')&&(pause||state==='live'||state==='rise')){
   e.preventDefault()
   if(!e.repeat)(pause?resumeMatch57:pauseMatch57)()
@@ -6181,7 +6387,7 @@ function draw(t){
 if(pause){requestAnimationFrame(draw);return}
 if(state==='ko')knockout60(t)
 if(state==='rise'){rise(t);prev=t;requestAnimationFrame(draw);return}
-if(state==='rpg'){if(scriptPage61(page))storyFrame61(t);else if(page!=='setup')paint(t);prev=t;requestAnimationFrame(draw);return}
+if(state==='rpg'){if(page==='chapter63')titleCard63(t);else if(scriptPage61(page))storyFrame61(t);else if(page!=='setup')paint(t);prev=t;requestAnimationFrame(draw);return}
 if(state==='splash'){prev=t;requestAnimationFrame(draw);return}
 if(['select','intro'].includes(state)){front(t);prev=t;requestAnimationFrame(draw);return}
 if(state==='live'){
@@ -6190,7 +6396,10 @@ if(state==='rpg'){prev=t;requestAnimationFrame(draw);return}
 if(state==="live")control21()
 }
 prev=t
+if(state==='versus'||state==='retry')rect(0,0,960,480,'#071329')
 if(eagle42)office42();else if(duel40)stage40(1);else if(rex38)stage38(2);else if(trial37)bg36(trial37===3?13:11);else if(bout36)bg36(bout36===1?13:10);else if(match35)cabin35(10);else if(trial34)bg34(trial34===1?-1:17);else if(career&&mission===0)backdrop32(1);else if(duel31)view31(duel31===1?9:8);else if(rival30&&shack30.naturalWidth)c.drawImage(shack30,0,0,960,480);else arena23(opponent22(),t,state==='podium'?'full':'battle',B.diablo?.31:.13);if(B.diablo)rect(0,83,960,302,'#75001438')
+if(state==='versus'){renderVersus63(t);requestAnimationFrame(draw);return}
+if(state==='retry'){loss63(t);requestAnimationFrame(draw);return}
 if(state==='podium'){renderPodium46(t);requestAnimationFrame(draw);return}
 if(!career){
  c.save();c.globalAlpha=.89
