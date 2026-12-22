@@ -5401,6 +5401,7 @@ if(state==='next')stage++
 let w=state==='round'?[A.w,B.w]:[0,0]
 A=fighter(center47-420);B=fighter(center47+420,duel40?405:baseHP46);[A.w,B.w]=w;round=w[0]+w[1]+1;time=90;if(eagle42){B.cool=2.5;B.swoop=0}if(duel40){A.asc=B.asc=6;B.diablo=B.fused=true;B.cast24=B.burn=0;B.cool=4}if(rex38)B.stamp=4;if(trial37)init37();if(bout36){round=bout36;A.w=bout36-1;if(bout36===2){A.asc=B.asc=6;B.tide=3;B.surge=0}};if(trial34===3)B.asc=6
 
+B.ai62=opponent62()
 clear57();show('live','Guard on ! and counter. Fill Ascension through combat for 6 seconds of bonus damage and speed.','')
 b.hidden=true;pad.hidden=false;prev=performance.now();control21()
 }
@@ -5436,6 +5437,7 @@ function flight29(dt){
 function claw29(){
  let dive=A.air>0,cost=dive?26:24
  if(A.wait||A.attack||A.stun||A.guard||A.e<cost)return
+ if(B.ai62?.id==='Maria')B.ai62.memory=''
  A.fromX=A.x;A.fromAir=A.air;A.combo=dive?'dive':'sweep'
  A.heavy=true;A.done=false;A.e-=cost
  A.attack=A.duration=dive?.56:.44
@@ -5477,6 +5479,155 @@ function motion59(u,oldX,dt){
 }
 
 // Commit to a short breather instead of reversing direction on each stamina tick.
+// Q and H use the ordinary stamina, range, windup and guard rules.
+const styles62={
+ Diego:{move:'Double Trouble',chain:'QQ',pace:1.12,heavy:.24,walk:1.16,wind:.35,
+  tip:'Guard both pecks, then punish the pause. His rematch ends with a claw.'},
+ Mateo:{move:'Butcher’s Chop',chain:'H',pace:.88,heavy:.84,walk:.81,wind:.68,
+  tip:'His chop reaches farther than a peck. Step back during the windup and rush in after.'},
+ Lautaro:{move:'Pampa Step',chain:'QH',pace:.87,heavy:.22,walk:1.18,wind:.45,back:true,
+  tip:'He retreats before lunging. Hold your ground and block the second hit.'},
+ Alejandro:{move:'Debt Collector',chain:'HQ',pace:.98,heavy:.48,walk:.95,wind:.56,
+  tip:'He leads with a claw and chases with a peck. Fly over the follow-up.'},
+ Rosa:{move:'Dotty Dash',chain:'QQ',pace:1.15,heavy:.18,walk:1.23,wind:.4,back:true,
+  tip:'Dotty skips back before two quick pecks. Catch her landing with a claw.'},
+ 'Don Pepe':{move:'Old School',chain:'QH',pace:.94,heavy:.43,walk:.92,wind:.63,brace:true,
+  tip:'He braces before a peck and claw. Sweep under his guard with S + K.'},
+ 'King Tut':{move:'Pharaoh’s Reversal',chain:'H',pace:.9,heavy:.69,walk:.85,wind:.92,brace:true,
+  tip:'Striking his guard triggers an early counter. Sweep, use Smite or bait the claw.'},
+ Juan:{move:'Cinder Rush',chain:'HH',pace:.93,heavy:.71,walk:1.03,wind:.55,
+  tip:'Expect two claws. Back away after the first or interrupt him with a peck.'},
+ Jose:{move:'Gale Flurry',chain:'QQQ',pace:1.18,heavy:.22,walk:1.25,wind:.4,
+  tip:'Fly over his three pecks and dive before he recovers.'},
+ Anastasia:{move:'Undertow',chain:'HQ',pace:1,heavy:.56,walk:1.04,wind:.5,back:true,
+  tip:'She draws you in before charging. Guard the claw and fly over the peck.'},
+ Maria:{move:'Mirror Dance',chain:'QH',pace:1.02,heavy:.42,walk:1.08,wind:.6,
+  tip:'She learns repeated strikes. Mix up pecks and claws, or sweep when she guards.'},
+ Diabolos:{move:'Shadow Rush',chain:'QH',pace:1.05,heavy:.45,walk:1.14,wind:.44,
+  tip:'Block the rush, then get clear of the Hellfire circle.'},
+ Fused:{move:'Infernal Cross',chain:'HQ',pace:.9,heavy:.5,walk:1,wind:.63,
+  tip:'Guard the claw and peck. Save Vortex for Hellfire or punish the recovery with Bolt.'},
+ Rex:{move:'Extinction Bite',chain:'H',pace:.84,heavy:.92,walk:1.04,wind:.7,
+  tip:'Guard the charging bite. Take off when the ground flashes to avoid the stomp.'},
+ Eagle:{move:'Talon Pass',chain:'Q',pace:.86,heavy:.31,walk:.94,wind:.36,back:true,
+  tip:'The eagle backs away before a pass. Guard the dive and counter after it lands.'}
+}
+function opponent62(){
+ const id=duel40?'Fused':trial37===3?'Diabolos':rex38?'Rex':eagle42?'Eagle':
+  career?team?.[0]?.[0]:opponent51()[5]
+ const style=styles62[id]||styles62.Diego
+ return {id,style,phase:'normal',timer:0,cool:1.65,chain:'',memory:'',guardLock:0,guardTime:0}
+}
+function observe62(heavy){
+ const ai=B.ai62
+ if(ai?.id==='Maria')ai.memory=(ai.memory+(heavy?'H':'Q')).slice(-2)
+}
+function recover62(ai,seconds){
+ ai.phase='open';ai.timer=seconds;ai.chain=''
+ ai.cool=seconds+(duel40?4.1:3.2)
+}
+function special62(){
+ return B.cast24||B.swoop||B.surge||rex38&&B.stamp<1.25
+}
+function plan62(dt,gap){
+ const ai=B.ai62,s=ai.style
+ ai.guardLock=Math.max(0,ai.guardLock-dt)
+ ai.guardTime=Math.max(0,ai.guardTime-dt)
+ ai.cool=Math.max(0,ai.cool-dt)
+ ai.timer=Math.max(0,ai.timer-dt)
+ B.guard=false
+ // Yield to story attacks, including the lead-in and the escape window.
+ const hazard=special62()||B.diablo&&B.cool<.9||eagle42&&B.cool<.8||
+  rex38&&B.stamp<1.95||bout36===2&&B.tide<.85
+ if(ai.phase==='open'&&!ai.timer)ai.phase='normal'
+ if(hazard||B.stun||B.bind||B.slideTime){
+  ai.guardTime=0
+  if(ai.phase==='tell'||ai.phase==='chain')recover62(ai,.48)
+  if(hazard)ai.cool=Math.max(ai.cool,.76)
+  return 0
+ }
+ if(B.attack)return 0
+ if(ai.phase==='open')return 0
+ const high=A.air-B.air>83
+ if(ai.phase==='normal'&&!ai.cool&&!B.wait&&!B.rest59&&gap<338){
+  let chain=duel31===2?'QQH':s.chain
+  ai.back=s.back;ai.brace=s.brace
+  if(ai.id==='Maria'){
+   ai.back=ai.memory==='HH';ai.brace=ai.memory==='QQ'
+   chain=ai.back?'QQ':ai.brace?'H':trial37===2?'HQ':'QH'
+  }
+  // Don't advertise a string we can't afford. Allow a single block during a stance.
+  const cost=Array.from(chain).reduce((sum,k)=>sum+(k==='H'?34:15),ai.brace?10:0)
+  if(B.e<cost)return gap<265&&B.x<right47-4?.6:0
+  ai.phase='tell';ai.timer=s.wind;ai.guardTime=0
+  ai.chain=chain
+  ai.pattern=Array.from(chain,k=>k==='H'?'CLAW':'PECK').join(' › ')
+  tone(ai.brace?523:ai.back?392:196,0,.13,.08)
+ }
+ if(ai.phase==='tell'){
+  if(ai.timer&&B.e>=10){
+   B.guard=!!ai.brace
+   if(ai.back&&gap<320&&B.x<right47-4)return .94
+   return 0
+  }
+  ai.phase='chain';ai.timer=1.1
+ }
+ if(ai.phase==='chain'){
+  const heavy=ai.chain[0]==='H'
+  if(!ai.timer||B.e<(heavy?34:15)){
+   recover62(ai,.55);return 0
+  }
+  if(gap>(heavy?239:205))return ai.id==='Rex'?-1.92:-1.48
+  if(!B.wait){
+   strike(B,heavy)
+   if(ai.id==='Mateo'||ai.id==='Rex'){
+    B.duration=B.attack=ai.id==='Mateo'?.92:.78
+    B.wait=B.duration+.45
+   }
+   ai.chain=ai.chain.slice(1)
+   ai.timer=1.7
+   if(!ai.chain)recover62(ai,B.duration+(heavy?.66:.55))
+  }
+  return 0
+ }
+ // A short, visible guard is reserved for defensive opponents.
+ const block=s.brace||ai.id==='Maria'&&ai.memory==='QQ'
+ if(block&&!ai.guardLock&&B.e>=10&&A.attack&&!A.done&&A.attack<A.duration*.68&&gap<280&&!B.wait){
+  ai.guardLock=ai.id==='King Tut'?1.75:2.35
+  ai.guardTime=.21
+ }
+ B.guard=ai.guardTime>0&&B.e>=10
+ const rate=(duel40?(B.enraged?3.6:2.9):career?1.1+stop*.83:1.7+stage*1.4)*s.pace
+ if(!B.guard&&!B.wait&&!B.rest59&&gap<250&&Math.random()<dt*rate){
+  strike(B,gap>222||high||Math.random()<s.heavy)
+ }
+ if(B.attack)return 0
+ const dir=footwork59(gap,dt)
+ return dir<0?dir*s.walk:dir
+}
+function banner62(){
+ const ai=B.ai62
+ if(!ai||special62()||state!=='live')return ''
+ const name=ai.style.move.toUpperCase()
+ if(ai.phase==='tell')return name+'   •   '+(ai.brace?'SWEEP TO BREAK':ai.back?'WATCH THE DASH':'GET READY')
+ if(ai.phase==='chain'||ai.phase==='open'&&B.attack)return name+'   •   '+ai.pattern
+ if(ai.phase==='open'&&ai.timer&&!B.stun&&!A.counter60)return 'OPEN   •   COUNTER NOW'
+ return ''
+}
+
+function signal62(){
+ const ai=B.ai62
+ if(!ai||ai.phase!=='tell'||special62()||state!=='live')return
+ const q=ai.timer/ai.style.wind,color=ai.brace?mint:ai.back?'#9ae7ff':'#ff9851'
+ c.save();c.translate(B.x,356);c.scale(1,.23)
+ c.shadowColor=color;c.shadowBlur=9;c.lineWidth=9
+ c.strokeStyle=color
+ c.beginPath();c.arc(0,0,125,-Math.PI/2,2*Math.PI*(1-q)-Math.PI/2);c.stroke()
+ c.lineWidth=4;c.strokeStyle='#fff6cd'
+ c.beginPath();c.arc(0,0,125+52*q,0,Math.PI*2);c.stroke()
+ c.restore()
+}
+
 function footwork59(gap,dt){
  if(B.stun||B.attack||B.slideTime)return 0
  if(B.e<16&&!B.rest59)B.rest59=.62
@@ -5538,6 +5689,7 @@ function combatSound59(kind,u){
 function strike(u,heavy){
 let cost=heavy?34:15
 if(u.attack||u.wait>0||u.stun>0||u.guard||u.e<cost)return
+if(u===A)observe62(heavy)
 u.combo=null;u.heavy=heavy;u.e-=cost;u.attack=u.duration=heavy?.68:.32;u.wait=(heavy?.99:.46)*(u===A?Math.sqrt(80/f[4]):1)*(career&&u===A&&hero.skills[2]>=2?.76:1);u.done=false;u.recovery57=u.wait
 combatSound59("swing",u)
 }
@@ -5561,6 +5713,7 @@ v.blocked=duel40&&v===B&&B.cast24>0&&!combo||!smite&&combo!=='sweep'&&v.guard&&v
 if(v===A&&v.blocked&&A.parry60>0&&!A.stun){parry60();return}
 if(!v.blocked&&u.heavy){freeze60=.052;shake60=.16}
 if(smite||combo==='sweep')v.guard=false
+if(v===B&&v.blocked&&B.ai62?.id==='King Tut'&&B.ai62.phase==='tell')B.ai62.timer=0
 combatSound59(v.blocked?'block':u.heavy?'heavy':'quick',v)
 if(combo&&!v.blocked){v.cast24=0;v.bind=0}
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
@@ -5606,7 +5759,6 @@ if(B.bind>0){
  let q=Math.min(1,(1.4-B.bind)/.3)
  B.x=B.startX+(Math.min(B.startX,A.x+210)-B.startX)*(1-(1-q)**3)
 }
-let gap=B.x-A.x
 syncGuard57()
 flight29(dt)
 if(trial34===3)B.asc=6
@@ -5621,10 +5773,9 @@ if(duel31===2){
  B.awakened=true;B.asc=6;[220,330,440,660].forEach((v,i)=>tone(v,i*.09,.22))}
 }
 if(B.diablo)curse24(dt)
-B.guard=!B.swoop&&!B.cast24&&!B.attack&&!B.stun&&B.e>=10&&A.attack>0&&A.attack<A.duration*(career?.32+stop*.028:.43+stage*.085)&&!A.done
-if(!B.swoop&&!B.cast24&&!B.bind&&!B.wait&&!B.rest59&&gap<250&&Math.random()<dt*(duel40?(B.enraged?3.6:2.9):career?1.1+stop*.83:1.7+stage*1.4))strike(B,gap>222||Math.abs(A.air-B.air)>83||Math.random()<.54)
+const direction62=plan62(dt,B.x-A.x)
 tick(A,B,+(keys.has('arrowright')||keys.has('d'))-+(keys.has('arrowleft')||keys.has('a')),dt)
-if(B.swoop||B.bind||B.cast24){B.walk=false;for(let k of ["wait","flash","stun"])B[k]=Math.max(0,B[k]-dt)}else tick(B,A,footwork59(B.x-A.x,dt),dt)
+if(B.swoop||B.bind||B.cast24){B.walk=false;for(let k of ["wait","flash","stun"])B[k]=Math.max(0,B[k]-dt)}else tick(B,A,direction62,dt)
 for(const fighter60 of [A,B])if(fighter60.slideTime>0){
  const remaining=Math.max(0,fighter60.slideTime-dt)
  const next=fighter60.slide*(remaining/fighter60.slideTime)**2
@@ -5814,7 +5965,7 @@ const break57=document.createElement('dialog')
 break57.id='break57'
 break57.setAttribute('aria-labelledby','pauseTitle57')
 break57.innerHTML=`<strong id="pauseTitle57">MATCH PAUSED</strong>
-<div class="guide57"><b>A / D</b> Move <b>L</b> Hold guard
+<div id="scout62" style="margin:14px 0;color:#f5dfb6"></div><div class="guide57"><b>A / D</b> Move <b>L</b> Hold guard
 <b>Space</b> Fly <b>S</b> Land
 <b>J</b> <span></span><b>K</b> <span></span>
 <b>S + K</b> <span>Sweep on land, dive in flight</span>
@@ -5831,6 +5982,13 @@ function pauseMatch57(){
  heavy.textContent=pad.children[3].textContent.slice(2)
  special.textContent=!A.asc?'Ascend at full charge':!power()?'Fire and Bolt active':A.spent?'Special used':formHint().split('  •  F ')[1]
  exit57.textContent=career?'Leave for map':'Leave for title'
+ const scout=document.getElementById('scout62')
+ const style=B.ai62.style
+ scout.textContent=style.tip
+ const name=document.createElement('strong')
+ name.style.cssText='display:block;color:#ffca69;letter-spacing:.08em;margin-bottom:4px'
+ name.textContent=style.move.toUpperCase()
+ scout.prepend(name)
  break57.showModal()
 }
 function resumeMatch57(){
@@ -5995,7 +6153,8 @@ function battleHUD50(t){
  rect(0,385,960,95,gradient(385,95,enamel))
  rect(0,385,960,3,gradient(385,3,brass))
  const title=B.cast24?'HELLFIRE   •   MOVE OR GUARD    '+B.cast24.toFixed(1)+'s':career?(eagle42?(B.swoop?'EAGLE DIVE • GUARD':'SPIRIT OF LAW, LIBERTY AND PROPERTY'):duel40?(B.enraged?'DIABLO • ENRAGED':hero.gender==='girl'?'SISTER AGAINST BROTHER':'BROTHER AGAINST BROTHER'):rex38?(B.stamp<1.25?'STOMP • FLY OR GUARD':'TYRANNOSAURUS REX'):trial37?['',B.asc?'MARIA • SIF ASCENSION':'MARIA • SPIRIT ROOSTER','MOTHER AND SON • FUSED MARIA','ATHENS • DIEGO AND DIABOLOS'][trial37]:bout36?(bout36===1?'ATHENS • ANASTASIA':B.surge?'TIDAL WAVE • FLY OR GUARD':'POSEIDON • THALASSA'):match35?(match35===1?'JUAN  •  30,000 FEET':'JOSE  •  30,000 FEET'):trial34?['','DON PEPE  •  TEACHER AND PUPIL','KING TUT  •  BASE FORM','KING TUT  •  GOD ASCENSION'][trial34]:mission>=0?quests[mission][0]:duel31===1?'CHOLOMA FINAL  •  LAUTARO':duel31===2?(B.asc?'DIEGO ASCENDED  •  '+B.asc.toFixed(1)+'s':'CHOLOMA  •  DIEGO REMATCH'):rival30?'DIEGO  •  MATEO’S SHACK':route[stop][0]):['RIO','OSAKA','CAIRO'][stage]+'   •   '+f[5].toUpperCase()+'  VS  '+opponent51()[5].toUpperCase()
- text(title,480,413,21,alert?'#ff9475':'#ffda90',686)
+ const call62=banner62()
+ text(call62||title,480,413,21,call62?(call62.startsWith('OPEN')?mint:'#fff1b8'):alert?'#ff9475':'#ffda90',686)
  const ready=!A.asc&&A.charge>=100
  const locked=duel40||trial37===3||bout36===2
  const status=A.asc?(power()===2?'COCK FUSION':power()?'GOD ASCENSION':'SOLAR ASCENSION')+(locked?'':'   '+A.asc.toFixed(1)+'s')+status21():ready?'F   •   '+mode()+' READY':'ASCENSION   '+A.charge+'%'
@@ -6039,7 +6198,7 @@ if(!career){
  trainer51(opponent51(),899,284,128,true)
  c.restore()
 }
-c.save();camera60(t);camera47();pit24(t);if(rex38&&B.stamp<1.25)rect(0,351,ring47.width,7,Math.sin(t/49)>0?gold:white);if(rex38&&B.stamp>6.2)for(let j=0;j<Math.ceil(ring47.width/39);j++)oval(j*39,360-115*(6.5-B.stamp),17,12,"#ffe49593");if(bout36===2)surf36(t);bird(false,t);bird(true,t);wind29(A,t);aura21(t);element(t);c.restore()
+c.save();camera60(t);camera47();pit24(t);if(rex38&&B.stamp<1.25)rect(0,351,ring47.width,7,Math.sin(t/49)>0?gold:white);if(rex38&&B.stamp>6.2)for(let j=0;j<Math.ceil(ring47.width/39);j++)oval(j*39,360-115*(6.5-B.stamp),17,12,"#ffe49593");if(bout36===2)surf36(t);signal62();bird(false,t);bird(true,t);wind29(A,t);aura21(t);element(t);c.restore()
 if(t-flockAt<1200)for(let i=0;i<12;i++)guest22((i+2)%15,(t-flockAt)*1.4-i*54,287+i%3*32,.28,t,Math.floor(t/95+i)%2,false)
 battleHUD50(t)
 if(state==='ko')finishText60(t)
