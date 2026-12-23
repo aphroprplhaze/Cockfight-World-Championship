@@ -837,9 +837,10 @@ function mug22(d,id,x,y,w,h){
  let im=id===50?art36[0]:id>=35?flightArt35[id-35]:id===34?art34[0]:id>=17?assets31[id-17]:id===16?butcher30:people22[id];if(!im?.width)return
  let cw=Math.min(im.width,im.height*.61),ch=cw*h/w
  d.drawImage(im,(im.width-cw)/2,0,cw,ch,x,y,w,h)}
-function feathers22(id,pose,t){
+function feathers22(id,pose,t,lit=false){
  let row=flock22[Math.floor(id/3)],a=(id%3)*4,im=row?.[a+pose]
  if(!im)return false
+ if(lit)im=gild72(im,pose)
  let h=sizes22[id]*[1,.97,.72,.95][pose],w=Math.min([244,252,268,274][pose],h*im.width/im.height)
  if(!pose)h+=2*Math.sin(t/(137+id*6))
  c.drawImage(im,-w/2,-h,w,h);return true}
@@ -1184,7 +1185,8 @@ function guard67(u,key,h,t,lit=false){
  const open=u.brace59??+u.guard,impact=u.blocked?Math.sin(Math.PI*Math.min(1,u.flash/.24)):0
  const q=still60.matches?+u.guard:Math.min(1,open+(u.guard?.12:0))
  if(key==='spirit'||key==='egypt')h*=.89
- if(lit)key=({sea:'poseidon',spirit:'sif',egypt:'pharaoh'})[key]||key
+ if(lit&&!career)key='light'
+ else if(lit)key=({sea:'poseidon',spirit:'sif',egypt:'pharaoh'})[key]||key
  c.save()
  c.globalAlpha*=Math.min(1,q*3)
  const size=h/203
@@ -1331,13 +1333,14 @@ if(state!=='live'&&!right&&!u.combo&&u.attack&&u.heavy&&!u.done)label('!',48,-22
 if(state!=='live'&&!right&&u.flash>0)label(u.blocked?'BLOCK':'✦',56,-215,30,white)
 let colors={i:ink,r:'#ff354b',y:gold,w:right?['#8ff9ff','#f5b6ff','#ffe187'][venueIndex]:white,o:right?['#4475de','#ab46b7','#583873'][venueIndex]:'#fa6a26',t:right?'#fd4079':'#26d9ba',u:right?'#9d286b':'#117887'}
 if(!right&&career)Object.assign(colors,{w:f[5],o:f[6],t:f[7],u:f[6]})
-if(right&&u.asc){
+if(right&&u.asc&&career){
  c.shadowColor='#ffbe29';c.shadowBlur=25
  for(let j=0;j<12;j++)oval(-100+j*17,-((t*.22+41*j)%225),3,10,gold)}
 const solar=!right&&u.asc>0&&power()===0
 if(solar&&camera49&&t-fx.at<230){
  // Capture the mouth in arena coordinates before the local bird transform is restored.
- fx.mouth=camera49.inverse().multiply(c.getTransform()).transformPoint({x:119,y:-141})
+ const beak=!career&&pick!==0?{x:79,y:-64}:{x:119,y:-141}
+ fx.mouth=camera49.inverse().multiply(c.getTransform()).transformPoint(beak)
 }
 
 
@@ -1353,7 +1356,7 @@ if(right&&(arcade&&u===B?arcadeBird51(opponent51(),u.guard?4:pose,t,u.asc,gait):
   const id=u.guest22??(state==='intro'?11+venueIndex:opponent22())
   const key=arcade&&u===B?opponent51()[6]:eagle42?'eagle':trial37?'spirit':bout36?'sea':trial34>=2?'egypt':id
   const lit=!!u.asc||bout36===2||trial34===3
-  if(!(key===2&&lit&&arcade))guard67(u,key,trial37===2?243:sizes22[key]||203,t,lit)
+  guard67(u,key,trial37===2?243:sizes22[key]||203,t,lit)
  }
  c.restore()
  let top=rex38&&u===B?111:Math.max(130,350-lift-(fusedFoe?335:u.diablo?284:arcade?208:sizes22[u.guest22??(state==='intro'?11+venueIndex:opponent22())]))
@@ -1368,13 +1371,13 @@ else if(holy)saint19(pose,t)
 else if(arcade&&pick!==0){
  const key=f[6]
  arcadeBird51(f,pose,t,u.asc,gait)
- if(!(key===2&&u.asc))guard67(u,key,sizes22[key]||204,t,u.asc)
+ guard67(u,key,sizes22[key]||204,t,u.asc)
 }
 else if(solar&&solarBird49(u,pose,t)){c.restore();return}
 else if(plumes.length===2){
 c.save();c.imageSmoothingEnabled=true
 let hue=right?[0,55,135][venueIndex]:0
-if(right&&u.asc){c.shadowBlur=15;c.shadowColor=gold;c.filter='sepia(1) saturate(3) brightness(1.24)'+(power()===2?' hue-rotate(250deg)':'')}
+if(right&&u.asc&&career){c.shadowBlur=15;c.shadowColor=gold;c.filter='sepia(1) saturate(3) brightness(1.24)'+(power()===2?' hue-rotate(250deg)':'')}
 else if(hue)c.filter='hue-rotate('+hue+'deg)'
 if(!right&&pose>=4&&extras18[pose-4]){let h=[184,215,224][pose-4];c.drawImage(extras18[pose-4],-132,-h,264,h)}
 else if(pose)c.drawImage(poses[pose-1+3*Number(right)],-132,pose===2?-184:-211,252,pose===2?184:211);else c.drawImage(plumes[+right],-139,-201+3*Math.sin(t/160+sign),261,203)
@@ -1429,16 +1432,56 @@ function face51(pair){
  }else if(id<0)actor14(-id,42,168,177)
  else mug22(c,id,0,2,86,82)
 }
+// Normal ascension keeps the Arcade team intact. Campaign forms have their own moves.
+const arts72={
+ fire:{name:'Fire',j:'Fire',k:'Bolt',hint:'stuns',color:'#ffad45',words:['SPARK','FLAME','INFERNO']},
+ water:{name:'Water',j:'Jet',k:'Wave',hint:'pushes back',color:'#59dcff',words:['RIPPLE','CURRENT','TSUNAMI']},
+ earth:{name:'Earth',j:'Shard',k:'Quake',hint:'drains guard',color:'#ffbd65',words:['STONE','RUMBLE','QUAKE']},
+ wind:{name:'Wind',j:'Gust',k:'Cyclone',hint:'long range',color:'#76ffce',words:['BREEZE','GALE','CYCLONE']}
+}
+const affinity72={hero:'fire',2:'fire',0:'earth',1:'wind',6:'earth',dotty:'wind',8:'fire',egypt:'earth',7:'fire',11:'wind',sea:'water',spirit:'earth'}
+function art72(){return arts72[career?'fire':affinity72[f[6]]||'fire']}
+
+// Tint the upper tail, saddle and crest on the original transparent frame.
+// Preserve ink, faces, ribbons, armour and leg colours. Cache each pose separately.
+const goldFrames72=new WeakMap()
+function gild72(im,pose,reverse=false){
+ if(!im?.width)return im
+ if(goldFrames72.has(im))return goldFrames72.get(im)
+ const tile=document.createElement('canvas'),scale=Math.min(1,430/Math.max(im.width,im.height))
+ const w=tile.width=Math.round(im.width*scale),h=tile.height=Math.round(im.height*scale)
+ const d=tile.getContext('2d')
+ d.drawImage(im,0,0,w,h)
+ const frame=d.getImageData(0,0,w,h),p=frame.data
+ const peck=pose===2,spread=pose===3
+ const clamp=x=>Math.max(0,Math.min(1,x))
+ for(let i=0;i<p.length;i+=4){
+  if(!p[i+3])continue
+  const x=reverse?1-(i/4%w)/w:(i/4%w)/w,y=Math.floor(i/4/w)/h
+  const r=p[i],g=p[i+1],b=p[i+2],v=(r*3+g*5+b*2)/10
+  const plume=clamp((.55-x)*9)*clamp(((spread?.38:peck?.33:.57)-y-.32*x)*9)
+  const back=clamp((x-.3)*9)*clamp((.76-x)*9)*clamp((.56-y)*10)
+  const crest=peck?clamp((x-.71)*14)*clamp(((reverse?.41:.82)-y)*16):
+    clamp((x-.48)*9)*clamp((.21-y)*18)
+  const amount=Math.max(plume,back*.72,crest)*clamp((v-14)/34)
+  if(!amount)continue
+  p[i]+=amount*(Math.min(255,130+v*1.36)-r)
+  p[i+1]+=amount*(Math.min(252,54+v*1.22)-g)
+  p[i+2]+=amount*(Math.max(3,(v-90)*1.32)-b)
+ }
+ d.putImageData(frame,0,0)
+ goldFrames72.set(im,tile)
+ return tile
+}
 function arcadeBird51(pair,pose,t,lit,gait=null){
  const kind=pair[6],move=pose===2?1:pose===3||pose===6?2:0
  const h=(move===1?144:204)+(gait?0:3*Math.sin(t/150))
  c.save()
- if(lit){c.shadowBlur=22;c.shadowColor=gold}
- if(kind==='sea')pic36((lit?6:3)+move,0,0,h,true,gait)
- else if(kind==='spirit')spirit37((lit?3:0)+move,0,0,h,true,gait)
- else if(kind==='egypt'||kind==='dotty')sprite34((kind==='dotty'?9:lit?6:3)+move,0,0,h,true,gait)
- else if(kind===2&&lit)inferno24(Math.min(pose,5),t)
- else feathers22(kind,pose<=3?pose:0,t)
+ if(lit){c.shadowBlur=14;c.shadowColor='#ffbe37'}
+ if(kind==='sea')pic36(3+move,0,0,h,true,gait,lit)
+ else if(kind==='spirit')spirit37(move,0,0,h,true,gait,lit)
+ else if(kind==='egypt'||kind==='dotty')sprite34((kind==='dotty'?9:3)+move,0,0,h,true,gait,lit)
+ else feathers22(kind,pose<=3?pose:0,t,lit)
  if(lit)for(let k=0;k<10;k++){
   const q=(t/720+k*.323)%1
   oval(110*Math.sin(k*7),-q*h,2,6*Math.sin(q*Math.PI),gold)
@@ -1460,11 +1503,13 @@ function selectScreen51(t){
  c.font='900 43px system-ui';c.fillStyle=white;c.textAlign='center';c.fillText(f[0],744,163,348)
  c.font='700 24px system-ui';c.fillStyle=gold;c.fillText('Trainer   /   '+f[5],744,201,352)
  ;['Strength','Speed','Agility'].forEach((stat,j)=>{
-  const y=257+65*j
+  const y=248+54*j
   c.textAlign='left';c.fillStyle=white;c.fillText(stat,578,y)
   c.textAlign='right';c.fillStyle=mint;c.fillText(f[j+2],910,y)
   meter49(578,y+12,332,11,f[j+2]/100)
  })
+ const art=art72()
+ text49(art.name.toUpperCase()+'   /   '+art.j+'  +  '+art.k,744,422,21,art.color)
  text49('FIRST MATCH    /    '+opponent51()[5].toUpperCase(),274,456,21,white)
 }
 
@@ -3308,11 +3353,12 @@ function tick37(dt){
  B.asc=Math.max(0,B.asc-dt)
  if(!B.awakened&&(B.h<=B.maxHP*.75||time<=84)){
  B.awakened=true;B.asc=9;[440,554,659,880].forEach((v,k)=>tone(v,k*.11,.4))}}
-function spirit37(id,x,y,h,flip=false,gait=null){
+function spirit37(id,x,y,h,flip=false,gait=null,lit=false){
  let im=sprites37[id];if(!im.naturalWidth)return
+ if(lit)im=gild72(im,[0,2,3][id%3],true)
  let w=h*im.width/im.height
  c.save();c.translate(x,y);if(flip)c.scale(-1,1)
- c.shadowColor=id<3?'#6efffb':'#fff5a8';c.shadowBlur=15
+ c.shadowColor=lit?gold:id<3?'#6efffb':'#fff5a8';c.shadowBlur=15
  if(gait)walk71(im,{0:'spirit',3:'sif',6:'maria'}[id],w,h,gait)
  else c.drawImage(im,-w/2,-h,w,h)
  c.restore()}
@@ -3501,8 +3547,9 @@ function finish36(win,tie){
  save();scene36(hero.athens36)
 }
 function bg36(i){let im=art36[i];if(im.width)c.drawImage(im,0,0,960,480)}
-function pic36(i,x,y,h,flip=false,gait=null){
+function pic36(i,x,y,h,flip=false,gait=null,lit=false){
  let im=art36[i];if(!im.width)return
+ if(lit)im=gild72(im,[0,2,3][i%3],true)
  let w=h*im.width/im.height
  c.save();c.translate(x,y);if(flip)c.scale(-1,1)
  if(gait)walk71(im,{3:'sea',6:'tide'}[i],w,h,gait)
@@ -3961,8 +4008,9 @@ function bg34(i){
  if(i===-1){if(landscape27.width)c.drawImage(landscape27,889,446,883,439,0,0,960,480)}
  else if(im.naturalWidth)c.drawImage(im,0,0,960,480)
 }
-function sprite34(i,x,y,h,flip=false,gait=null){
+function sprite34(i,x,y,h,flip=false,gait=null,lit=false){
  let im=art34[i];if(!im.naturalWidth)return
+ if(lit)im=gild72(im,[0,2,3][i%3],true)
  let w=h*im.width/im.height
  c.save();c.translate(x,y);if(flip)c.scale(-1,1)
  if(gait)walk71(im,{3:'mummy',6:'horus',9:'dotty'}[i],w,h,gait)
@@ -5270,7 +5318,7 @@ let [a,d,h]=hero.skills
 f=[hero.pet.toUpperCase(),'',[75,78,81][hero.egg]+a*10,78+h*11,[84,81,78][hero.egg]+d*11,white,'#fb8534','#52dfaf']}
 function barn(msg='Start with two slots and earn one per chapter. Reach level 2 in a drill to unlock its skill.'){
 stats();screen('barn',msg+' • '+slots()+' training slots available.')
-disciplines.forEach((name,i)=>button(name+' Lv '+hero.skills[i]+' • '+['Solar reach','Healing guard','Quick combo'][i]+(hero.skills[i]>=2?' ✓':''),()=>practice(i),slots()<=0))
+disciplines.forEach((name,i)=>button(name+' Lv '+hero.skills[i]+' • '+['Claw reach','Healing guard','Quick combo'][i]+(hero.skills[i]>=2?' ✓':''),()=>practice(i),slots()<=0))
 
 button('Map',()=>world())}
 let goal,span,hop,pace
@@ -5288,7 +5336,7 @@ function finish(ok){
 if(finished)return
 finished=true
 if(ok&&slots()>0){hero.skills[drill]++;hero.xp++;save();tone(660)
-barn(disciplines[drill]+' increased! '+(hero.skills[drill]===2?['Solar reach unlocked.','Healing guard unlocked.','Quick combo unlocked.'][drill]:slots()?'':'Training complete.'))}
+barn(disciplines[drill]+' increased! '+(hero.skills[drill]===2?['Claw reach unlocked.','Healing guard unlocked.','Quick combo unlocked.'][drill]:slots()?'':'Training complete.'))}
 else{barn('Try again. No training slot spent.');button('Retry',()=>practice(drill))}}
 function attempt(j){
 if(!startDrill||finished||page!=='drill')return
@@ -5737,8 +5785,8 @@ function rosa(x,y){actor14(9,x,y,179,x<400)}
 
 
 
-function power(){return duel40?2:trial37?(trial37===3?2:1):bout36?bout36-1:match35||trial34===3?1:career?(hero.fusion37&&hero.form21!==1?2:hero.god34?1:0):0}
-function mode(){return ['SOLAR','GOD','FUSION'][power()]}
+function power(){return !career?0:duel40?2:trial37?(trial37===3?2:1):bout36?bout36-1:match35||trial34===3?1:hero.fusion37&&hero.form21!==1?2:hero.god34?1:0}
+function mode(){return ['COCK ASCENSION','GOD','FUSION'][power()]}
 function summon(){
 if(!career||duel40||rex38||!hero.flute38||used||state!=='live')return
 if(hero.flute38)song38();used=true;flockAt=performance.now();totals63.damage+=Math.min(42,B.h);B.h=Math.max(0,B.h-42);B.stun=1
@@ -6071,7 +6119,7 @@ home()
 const ascendBtn=pad.querySelector('[data-k=f]')
 let cine=0,fx=null
 function formHint(){
- return ['J Fire  •  K Lightning stun','J Fire  •  K Smite breaks guard  •  F Grace heals 24 HP and shields one hit','J Drain restores 10 energy on hit  •  K Lightning  •  F Vortex pulls and binds'][power()]}
+ return ['J '+art72().j+'  •  K '+art72().k+' '+art72().hint,'J Fire  •  K Smite breaks guard  •  F Grace heals 24 HP and shields one hit','J Drain restores 10 energy on hit  •  K Lightning  •  F Vortex pulls and binds'][power()]}
 function cast21(){
  if(!A.asc||!power()||A.spent||state!=='live'||!A.h||!B.h)return
  A.spent=true;A.cast=.55
@@ -6085,7 +6133,7 @@ function cast21(){
 }
 function control21(){
  let form=A.asc?power():0
- let labels=A.asc?[['J FIRE','K BOLT','F SOLAR'],['J FIRE','K SMITE','F GRACE'],['J DRAIN','K BOLT','F VORTEX']][form]:['J PECK','K CLAW',['F ASCEND','F GOD','F FUSE'][power()]]
+ let labels=A.asc?[['J '+art72().j.toUpperCase(),'K '+art72().k.toUpperCase(),'F ACTIVE'],['J FIRE','K SMITE','F GRACE'],['J DRAIN','K BOLT','F VORTEX']][form]:['J PECK','K CLAW',['F ASCEND','F GOD','F FUSE'][power()]]
  labels=labels.map(keysText64)
  ;[2,3,5].forEach((i,j)=>{let el=pad.children[i];if(el.textContent!==labels[j])el.textContent=labels[j]})
  ascendBtn.disabled=A.asc?(!form||!!A.spent):A.charge<100
@@ -6103,7 +6151,7 @@ function control21(){
   el.classList.toggle('recovering',A.wait>0)
   if(A.wait>0)el.style.setProperty('--recovery',Math.min(1,A.wait/(A.recovery57||1)))
  })
- let hint=rival30&&!lit30&&A.charge===100?'Time stands still. Press F or tap ASCEND to awaken your bird!':A.asc?formHint().replace(/  •  F .+$/,x=>A.spent?'  •  Special used':x):A.charge===100?'Press F for '+mode()+' mode!':'A/D move • Hold Space to fly • S lands • S + K sweeps through guard or dives from flight'
+ let hint=rival30&&!lit30&&A.charge===100?'Time stands still. Press F or tap ASCEND to awaken your bird!':A.asc?formHint().replace(/  •  F .+$/,x=>A.spent?'  •  Special used':x):A.charge===100?'Press F for '+mode()+'!':'A/D move • Hold Space to fly • S lands • S + K sweeps through guard or dives from flight'
  if(A.attack&&A.combo)hint=A.combo==='dive'?'TALON DIVE':'CLAW SWEEP'
  else if(A.air&&!A.asc)hint='Flight drains stamina • S + K to dive • Heavy strikes can still hit you'
  if(trial34===3&&!hero.god34&&A.charge===100)hint='Watch King Tut. Press F or tap GOD to mirror his Ascension!'
@@ -6198,7 +6246,7 @@ function rise(t){
  function ease(a,b){const x=Math.min(1,Math.max(0,(u-a)/(b-a)));return x*x*(3-2*x)}
  const charge=ease(0,beat),open=ease(beat,beat+.23),pop=Math.sin(open*Math.PI)
  const flash=ease(beat-.055,beat)*(1-ease(beat,beat+.11))
- const accent=['#ffad45','#ffe787','#90faff'][kind],hot='#ffefb4'
+ const accent=[art72().color,'#ffe787','#90faff'][kind],hot='#ffefb4'
  const tau=2*Math.PI,spin=clock*.001
  const stageArt=god?art36[11]:atlas38[3]
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
@@ -6238,9 +6286,9 @@ function rise(t){
  c.restore()
  if(!kind){
   // Layered tongues of flame curl out from the floor as the sun ignites.
-  glow49(480,256,303,'#ff4700d0')
+  glow49(480,256,303,accent+'9c')
   const fire=c.createLinearGradient(0,394,0,40)
-  fire.addColorStop(0,'#fff5a4');fire.addColorStop(.3,'#ffb127dc');fire.addColorStop(.7,'#ff4407c9');fire.addColorStop(1,'#d0091300')
+  fire.addColorStop(0,'#fff5a4');fire.addColorStop(.3,accent+'dc');fire.addColorStop(.7,accent+'8c');fire.addColorStop(1,accent+'00')
   c.save();c.globalCompositeOperation='lighter';c.fillStyle=fire
   for(let i=0;i<26;i++){
    let s=i%2?1:-1,r=42+(i%13)*18
@@ -6309,8 +6357,8 @@ function rise(t){
  const bar=c.createLinearGradient(0,390,0,480)
  bar.addColorStop(0,'#070c2000');bar.addColorStop(.27,'#080f26ed');bar.addColorStop(1,'#040a19')
  rect(0,390,960,90,bar)
- const words=[['SPARK','FLAME','INFERNO'],['TWO HEARTS','ONE BEAT','HEAVEN OPENS'],['ONE MIND','ONE HEART','ONE VISION']][kind]
- const title=u<beat?words[Math.floor(u/beat*3)]:['SOLAR ASCENSION','GOD ASCENSION','COCK FUSION'][kind]
+ const words=[art72().words,['TWO HEARTS','ONE BEAT','HEAVEN OPENS'],['ONE MIND','ONE HEART','ONE VISION']][kind]
+ const title=u<beat?words[Math.floor(u/beat*3)]:['COCK ASCENSION','GOD ASCENSION','COCK FUSION'][kind]
  for(const side of [-1,1]){
   const rule=c.createLinearGradient(480+side*205,0,480+side*437,0)
   rule.addColorStop(0,accent);rule.addColorStop(1,accent+'00')
@@ -6383,7 +6431,7 @@ function finishText60(t){
 }
 // Separate silhouettes for each ascension's light and heavy attacks.
 function sigil60(life,x){
- const glow=fx.form===2?mint:fx.form===1?gold:fx.bolt?'#89eaff':'#ff8d39'
+ const glow=(fx.art!==arts72.fire&&fx.art?.color)||(fx.form===2?mint:fx.form===1?gold:fx.bolt?'#89eaff':'#ff8d39')
  c.save();c.translate(x,246);c.globalAlpha=Math.sin(Math.PI*life)
  c.strokeStyle=glow;c.shadowColor=glow;c.shadowBlur=10;c.lineWidth=4
  const r=35+life*73
@@ -6408,6 +6456,58 @@ function sigil60(life,x){
  c.restore()
 }
 
+// Draw in arena coordinates. Projectiles stop at the actual range on a miss.
+function elemental72(life,end){
+ const {art,bolt,air}=fx
+ const water=art===arts72.water,rock=art===arts72.earth
+ const origin=fx.mouth||{x:fx.x,y:230-air}
+ const base=fx.hit?359-B.air:359
+ const fade=Math.min(1,(1-life)*4),rise=Math.min(1,life*5)
+ c.save();c.globalAlpha*=fade;c.lineCap='round';c.lineJoin='round'
+ c.shadowColor=art.color;c.shadowBlur=cfg64.flash?0:7
+ if(rock){
+  // Faceted shards travel horizontally. Quake opens a row of spires under the target.
+  for(let i=-2;i<=2;i++){
+   const q=Math.min(1,Math.max(0,life*5-Math.abs(i)*.32))
+   c.save()
+   if(bolt){c.translate(end+i*32,base);c.rotate(i*.18);c.scale(1,q*(1-.21*Math.abs(i)))}
+   else{
+    c.translate(origin.x+(end-origin.x)*q,origin.y+(base-105-origin.y)*q+i*15-42*Math.sin(q*Math.PI))
+    c.rotate(Math.PI/2+i*.12);c.scale(.58,.37)
+   }
+   for(const [color,points] of [['#76351c',[-23,0,-27,-96,5,-173,26,-88,18,0]],['#df8034',[-23,0,-27,-96,5,-173,1,-63]],['#ffec90',[-27,-96,5,-173,-15,-88,1,-63]],['#ffb542',[1,-63,26,-88,18,0]]]){
+    c.beginPath();for(let j=0;j<points.length;j+=2)c.lineTo(points[j],points[j+1])
+    c.closePath();c.fillStyle=color;c.fill()
+   }
+   c.restore()
+  }
+ }else{
+  for(let j=0;j<7;j++){
+   c.beginPath()
+   for(let i=0;i<=36;i++){
+    const q=i/36,theta=q*8+life*10+j*.87
+    let x=origin.x+(end-origin.x)*q*rise
+    let y=origin.y+(base-108-origin.y)*q*rise+Math.sin(theta)*(water?12:29)*q
+    if(bolt&&water){
+     const a=q*4.9
+     x=end-72+Math.cos(a)*74+(j-3)*8+65*q
+     y=base-(q*136+Math.sin(a)*-53+j*6)*rise
+    }else if(bolt){
+     x=end+Math.sin(theta+q*10)*(19+q*63)*rise
+     y=base-q*237*rise
+    }
+    c.lineTo(x,y)
+   }
+   c.strokeStyle=j<3?(water?'#1174d3':'#167f8a'):j<6?art.color:'#efffff'
+   c.lineWidth=j<3?16:j<6?8:3;c.stroke()
+  }
+ }
+ if(fx.hit)for(let j=0;j<17;j++){
+  const a=j*2.4,r=life*(65+j*4)
+  oval(end+Math.cos(a)*r,base-92+Math.sin(a)*r+life*life*32,3,water?6:3,j%3?art.color:white)
+ }
+ c.restore()
+}
 function element(t){
 if(!fx)return
 let life=Math.max(0,t-fx.at)/310
@@ -6428,7 +6528,8 @@ c.save()
 const view=c.getTransform()
 c.beginPath();c.rect(-500,(85-view.f)/view.d,ring47.width+1000,300/view.d);c.clip()
 if(fx.hit&&!bolt)y=B.x
-if(bolt){if(cfg64.flash)c.filter='brightness(65%)';lightning49(t,life,y)}
+if(fx.art&&fx.art!==arts72.fire)elemental72(life,y)
+else if(bolt){if(cfg64.flash)c.filter='brightness(65%)';lightning49(t,life,y)}
 else flare49(t,life,y)
 c.restore()}
 
@@ -6940,8 +7041,10 @@ u.done=true
 let combo=u.combo,magic=u===A&&A.asc>0&&!combo
 if(!magic&&!u.heavy&&Math.abs(u.air-v.air)>83)return
 if(combo&&Math.abs(v.x-u.x)>(combo==='sweep'?237:246))return
-if(magic){fx={hit:Math.abs(u.x-v.x)<=(u.heavy?600:430),air:u.air,form:power(),at:performance.now(),x:u.x+90,y:Math.min(v.x,u.x+(u.heavy?600:430)),bolt:u.heavy};tone(u.heavy?110:580)}
-if(Math.abs(u.x-v.x)>(magic?(u.heavy?600:430):u.heavy?(career&&u===A&&hero.skills[0]>=2?300:270):222))return
+const art=magic&&!power()?art72():null
+const reach=u.heavy?(art===arts72.wind?730:600):430
+if(magic){fx={art,hit:Math.abs(u.x-v.x)<=reach,air:u.air,form:power(),at:performance.now(),x:u.x+90,y:Math.min(v.x,u.x+reach),bolt:u.heavy};tone(u.heavy?110:580)}
+if(Math.abs(u.x-v.x)>(magic?reach:u.heavy?(career&&u===A&&hero.skills[0]>=2?300:270):222))return
 if(v===A&&A.ward){A.ward=false;A.absorb=.35;tone(988,0,.44);return}
 let smite=magic&&power()===1&&u.heavy
 v.blocked=duel40&&v===B&&B.cast24>0&&!combo||!smite&&combo!=='sweep'&&v.guard&&v.e>=10
@@ -6953,8 +7056,9 @@ if(v===B&&v.blocked&&B.ai62?.id==='King Tut'&&B.ai62.phase==='tell')B.ai62.timer
 if(u===A&&!v.blocked)totals63.hits++
 combatSound59(v.blocked?'block':u.heavy?'heavy':'quick',v)
 if(combo&&!v.blocked){v.cast24=0;v.bind=0}
+if(art===arts72.wind&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+5)
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
-if(v.blocked){v.e=Math.max(0,v.e-10);if(career&&v===A&&hero.skills[1]>=2)v.h=Math.min(v.maxHP,v.h+5)}
+if(v.blocked){v.e=Math.max(0,v.e-(art===arts72.earth?(u.heavy?36:17):10));if(career&&v===A&&hero.skills[1]>=2)v.h=Math.min(v.maxHP,v.h+5)}
 else{v.attack=0;v.combo=null;v.stun=duel40&&v===B?(u.heavy?.28:.14):magic&&u.heavy?.68:u.heavy?.36:.17}
 v.h=Math.max(0,v.h-(v.blocked?1:Math.round((combo==='dive'?33:combo==='sweep'?17:smite?19:u.heavy?25:11)*(u===A?(A.asc?(duel40?1.75:[1.35,1.85,2.45][power()]):1)*f[2]/80:difficulty64()*(duel40?1.18:career?(.55+stop*.095+.165)*(u.asc?1.3:1):1)))))
 if(!A.asc){
@@ -6962,7 +7066,7 @@ A.charge+=u===A?(v.blocked?12:26):(v.blocked?19:12)
 A.charge=Math.min(100,A.charge)}
 v.flash=.24
 // Combos hit immediately, then slide the target through the rest of the impact.
-const push=v.blocked?9:combo==='dive'?156:combo==='sweep'?116:u.heavy?72:26
+const push=v.blocked?9:art===arts72.water?(u.heavy?148:54):combo==='dive'?156:combo==='sweep'?116:u.heavy?72:26
 const distance=Math.sign(v.x-u.x)*push
 if(!v.blocked&&(combo||u.heavy)){
  v.slide=distance*.65
@@ -7231,7 +7335,7 @@ function guide64(){
  const [fast,heavy,,special]=break57.querySelectorAll('span')
  fast.textContent=pad.children[2].textContent.split(' ').slice(1).join(' ')
  heavy.textContent=pad.children[3].textContent.split(' ').slice(1).join(' ')
- special.textContent=!A.asc?'Ascend at full charge':!power()?'Fire and Bolt active':A.spent?'Special used':formHint().split('  •  F ')[1]
+ special.textContent=!A.asc?'Ascend at full charge':!power()?keysText64(formHint()):A.spent?'Special used':formHint().split('  •  F ')[1]
  footer64()
 }
 function pauseMatch57(){
@@ -7419,7 +7523,7 @@ function battleHUD50(t){
  text(call62||title,480,413,21,call62?(call62.startsWith('OPEN')?mint:'#fff1b8'):alert?'#ff9475':'#ffda90',686)
  const ready=!A.asc&&A.charge>=100
  const locked=duel40||trial37===3||bout36===2
- const status=A.asc?(power()===2?'COCK FUSION':power()?'GOD ASCENSION':'SOLAR ASCENSION')+(locked?'':'   '+A.asc.toFixed(1)+'s')+status21():ready?key64('f')+'   •   '+mode()+' READY':'ASCENSION   '+A.charge+'%'
+ const status=A.asc?(power()===2?'COCK FUSION':power()?'GOD ASCENSION':'COCK ASCENSION')+(locked?'':'   '+A.asc.toFixed(1)+'s')+status21():ready?key64('f')+'   •   '+mode()+' READY':'ASCENSION   '+A.charge+'%'
  const hot=A.asc||ready
  text(status,480,445,22,hot?'#fff0b9':'#adfbf6',720)
  gauge(156,455,648,13,A.asc?A.asc/6:A.charge/100,hot?['#fff4aa','#ffbe43','#ed7231']:['#bdfff1','#33e6cf','#118097'],12)
