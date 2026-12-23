@@ -568,6 +568,8 @@ function setup(edit=false){
   hero.name=input.value.trim()||'Alex'
   checkChoice((edit?'Save this look for ':'Begin the story as ')+hero.name+'?',()=>{
    if(edit){save();return world('Trainer updated.')}
+   // The prologue draws the career rooster before the first visit to the world map.
+   career=true
    line=0;choice=1;chapter63(0,scene)
   })
  })
