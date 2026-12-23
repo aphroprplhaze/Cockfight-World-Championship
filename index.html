@@ -965,6 +965,159 @@ function curse24(dt){
  if(A.blocked){totals63.blocks++;A.e-=10}
  else{A.h=Math.max(0,A.h-harm64(duel40?16:23));A.stun=.34;A.attack=0}
  if(!A.asc)A.charge=Math.min(100,A.charge+15)}
+// Screen-space scenery uses elapsed round time. Pause and hit-stop freeze it
+// without consuming gameplay randomness or shaking the fighters and HUD.
+function cabin75(t){
+ if((state!=='live'&&state!=='ko')||cfg64.quiet||still60.matches)return cabin35(10)
+ const bump=Math.pow(Math.max(0,Math.sin(t*1.17)),6)
+ c.save();c.translate(480,240+2.6*bump*Math.sin(t*26))
+ c.rotate(.004*Math.sin(t*2)+.006*bump*Math.cos(t*18));c.scale(1.016,1.016)
+ c.translate(-480,-240);cabin35(10)
+ c.save();c.beginPath()
+ for(const x of [151,282,412,544,675,807]){
+  c.moveTo(x+53,159);c.ellipse(x,159,53,55,0,0,Math.PI*2)
+ }
+ c.clip()
+ // Keep the painted wing in front of the passing cloud banks.
+ c.beginPath();c.rect(0,0,960,480);c.moveTo(220,179);c.lineTo(320,155)
+ c.lineTo(324,161);c.lineTo(259,211);c.lineTo(220,211);c.closePath();c.clip('evenodd')
+ for(let i=0;i<13;i++){
+  const x=1140-(t*(i%2?144:96)+i*297)%1340,y=132+i*31%79
+  c.save();c.translate(x,y);c.scale(1,.32)
+  glow49(0,0,83,'#ffcca96c');glow49(19,-22,42,'#ffefcdb2')
+  glow49(-19,-14,28,'#fff2d488');c.restore()
+ }
+ c.restore()
+ // Sunlight from the windows falls across the carpet.
+ for(let i=0;i<6;i++){
+  c.save();c.translate(151+i*131,262);c.transform(1,0,-1.35,1,0,0)
+  const sun=c.createLinearGradient(0,0,0,113)
+  sun.addColorStop(0,'#ffe78855');sun.addColorStop(1,'#ffc85b00')
+  c.globalAlpha=.56+.34*Math.sin(t*2+i)
+  rect(-32,0,64,113,sun);c.restore()
+ }
+ c.restore()
+}
+function brazier75(x,y,t){
+ const phase=t*9+x
+ const power=cfg64.flash?1:1+.11*Math.sin(phase)+.06*Math.cos(phase*2.35)
+ glow49(x,y-20,96*power,'#ff861679')
+ for(let i=-2;i<=2;i++){
+  const z=phase+i*13.1,h=(42-10*Math.abs(i))*(1+.24*Math.sin(z*1.4))
+  c.save();c.translate(x+i*6,y)
+  for(const color of ['#ff681bd6','#ffd641ed','#fffee6']){
+   c.fillStyle=color;c.beginPath();c.moveTo(-8,0)
+   c.bezierCurveTo(-15,-h*.47,5,-h*.6,Math.sin(z)*10,-h)
+   c.bezierCurveTo(2,-h*.49,16,-h*.21,7,0)
+   c.fill();c.scale(.78,.71)
+  }
+  c.restore()
+ }
+ for(let i=0;i<10;i++){
+  const q=(i*.379+t*(.41+i*.021))%1
+  oval(x+Math.sin(i*22+t*3)*(16+q*12),y-14-q*86,1.7*(1-q),3*(1-q),'#ffdf74')
+ }
+ for(let i=0;i<14;i++){
+  const w=Math.sin(i*17+phase*.55)
+  oval(x+w*5,321+4*i,14+w*10,1.7,'#ffad4b52')
+ }
+}
+function air75(t){
+ if(cfg64.quiet||still60.matches||match35)return
+ const heaven=trial37&&trial37!==3,tomb=trial34>=2
+ const sea=bout36===2,athens=bout36===1||trial37===3
+ const sparks=duel40||rex38
+ c.save();c.beginPath();c.rect(0,83,960,303);c.clip()
+ if(tomb||duel40){
+  const x=tomb?287:285,y=tomb?267:196
+  brazier75(x,y,t);brazier75(960-x,y,t+.71)
+ }
+ if(heaven||tomb){
+  const light=heaven?'#fff9df':'#78ffdd',source=heaven?649:480
+  c.save();c.globalCompositeOperation='screen'
+  for(let i=-2;i<=2;i++){
+   const end=source+95*i+36*Math.sin(t*.67+i)-(heaven?114:0)
+   const ray=c.createLinearGradient(0,82,0,353)
+   ray.addColorStop(0,light+'45');ray.addColorStop(1,light+'00')
+   c.fillStyle=ray;c.beginPath();c.moveTo(source+i*16,82)
+   c.lineTo(source+i*16+9,82);c.lineTo(end+62,355);c.lineTo(end,355);c.fill()
+  }
+  if(heaven)for(let i=0;i<14;i++){
+   c.save();c.translate((t*(13+i%3*7)+i*179)%1410-224,294+Math.sin(i*23+t*.55)*34)
+   c.scale(1,.26);glow49(0,0,211,'#fff4fcad');c.restore()
+  }
+  c.restore()
+  if(heaven)for(let i=0;i<8;i++){
+   const q=(i*.371+t*(.08+i*.003))%1
+   c.save();c.translate(110+i*109+47*Math.sin(i+q*8),75+q*309)
+   c.rotate(.85*Math.cos(q*10+i)-.44);c.globalAlpha=.95*Math.sin(Math.PI*q)
+   c.fillStyle='#fffdf3';c.strokeStyle='#e8bc8499';c.lineWidth=1
+   c.beginPath();c.moveTo(-13,2);c.quadraticCurveTo(-3,5,15,-7)
+   c.quadraticCurveTo(11,3,3,4);c.lineTo(3,2);c.lineTo(0,5)
+   c.quadraticCurveTo(-9,7,-13,2);c.fill();c.stroke()
+   c.beginPath();c.moveTo(-17,1);c.quadraticCurveTo(-4,6,11,-3);c.stroke()
+   c.restore()
+  }
+ }
+ if(athens||sea){
+  for(let i=0;i<36;i++){
+   const q=(t*.46+i*.319)%1
+   const x=335+i*139%299,y=sea?238+17*Math.sin(i*32)-62*q:202+i*41%68
+   c.globalAlpha=Math.sin(q*Math.PI)
+   oval(x+(sea?48*q:0),y,sea?2:6,sea?2.6:1,'#bcfaff')
+  }
+  c.globalAlpha=1
+  if(sea){
+   glow49(500,214,196,'#109bff42')
+   // Follow the curl painted between the two seahorses.
+   for(let i=0;i<6;i++){
+    const q=(t*.54+i/6)%1
+    c.globalAlpha=.62*Math.sin(q*Math.PI)
+    c.strokeStyle=i%2?'#c1ffff':'#44ceff';c.lineWidth=1.2+q
+    c.beginPath();c.moveTo(346+46*q,231+21*q)
+    c.bezierCurveTo(398,130+97*q,466,175+37*q,476-30*q,218)
+    c.stroke()
+   }
+   c.globalAlpha=1
+   if(!cfg64.flash){
+    c.globalAlpha=.56*Math.pow(Math.max(0,Math.sin(t*1.6)),6)
+    glow49(519,97,172,'#afeeffce');c.globalAlpha=1
+   }
+  }
+ }
+ // Bright sparks lift from the throne room and volcano. Cooler locations
+ // use slow dust, with a soft halo and four-point glints in the heavens.
+ const count=sparks?48:heaven?42:24
+ for(let i=0;i<count;i++){
+  const q=(t*(sparks ? .18 : .065)*(1+i%5*.16)+i*.618)%1
+  const x=17+i*157%925+Math.sin(i+t*1.4)*17+(rex38?92*q:0)
+  const y=383-308*q,r=(1+i%3*.53)*Math.sin(q*Math.PI)
+  c.globalAlpha=Math.sin(q*Math.PI)
+  if(heaven){
+   glow49(x,y,9*r,'#ffe691b0')
+   oval(x,y,r*.6,r*3,white);oval(x,y,r*2,r*.5,white)
+  }else if(sparks){
+   glow49(x,y,6*r,'#ff5012ad')
+   oval(x,y,r*.76,r*1.55,i%3?'#ff993a':'#ffed8c')
+  }else oval(x,y,r*.8,r*.8,sea||athens||eagle42?'#dcf6ff92':'#ffe6a77c')
+ }
+ c.restore()
+}
+// Dirt stays on outdoor floors. Trails point opposite the actual travel direction.
+function dirt75(u,x,sign,t){
+ if(cfg64.quiet||still60.matches||match35||duel40||eagle42||trial37||bout36||trial34>=2||career&&mission===0)return
+ const landing=u.land>0,sliding=u.slideTime>0
+ if(u.air||(!u.walk&&!landing&&!sliding))return
+ const dir=sliding?Math.sign(u.slide):Math.sign(u.lean59)||sign
+ for(let i=0;i<8;i++){
+  const q=landing?1-Math.min(1,u.land/.22):(t/.39+i*.381)%1
+  const dx=(landing?(i%2?1:-1):-dir)*(23+q*(64+i*9))
+  const y=357-Math.sin(q*Math.PI)*(9+i%4*6)
+  c.save();c.translate(x+dx,y);c.scale(1,.57)
+  c.globalAlpha=(1-q)*((landing||sliding) ? .87 : .58);glow49(0,0,16+q*31,"#f0bf8a99")
+  c.restore()
+ }
+}
 function pit24(t){
  if(!B.diablo)return
  embers24(B.x,356,t,119)
@@ -1307,7 +1460,8 @@ let lift=fly+(u.combo==='sweep'?-12*rush:fly?4*Math.sin(t/63):u.combo?0:u.heavy?
 if(gait)gait.lift=lift
 if(u.flash>0&&!u.contact74){let h=1-u.flash/.24
 for(let j=0;j<9;j++){let angle=j*2.4;oval(X+sign*83+Math.cos(angle)*h*93,246-fly+Math.sin(angle)*h*75,9*(1-h),5*(1-h),u.blocked?mint:j%2?gold:white)}}
-if(!fly&&(moving||u.heavy&&u.attack))for(let j=0;j<4;j++){let q=(t/360+j/4)%1;oval(X-sign*(43+q*81),356-q*18,13*q,7*q,'#ffdfae88')}
+if(live59)dirt75(u,X,sign,90-time)
+else if(!fly&&(moving||u.heavy&&u.attack))for(let j=0;j<4;j++){let q=(t/360+j/4)%1;oval(X-sign*(43+q*81),356-q*18,13*q,7*q,'#ffdfae88')}
 const camera49=u===A&&fx&&!fx.bolt&&fx.form===0?c.getTransform():null
 if(rex38&&u===B)oval(X+134,361,189,18,'#29184477');else if((!holy&&!wizard)||state!=='rise')oval(u.air?u.x:X,361,103-fly*.27,13-fly*.03,fly?'#29184466':'#50213d99')
 c.save();c.translate(X,359-lift);c.scale(sign,1)
@@ -7736,7 +7890,8 @@ if(state==="live")control21()
 }
 prev=t
 if(state==='versus'||state==='retry')rect(0,0,960,480,'#071329')
-if(eagle42)office42();else if(duel40)stage40(1);else if(rex38)stage38(2);else if(trial37)bg36(trial37===3?13:11);else if(bout36)bg36(bout36===1?13:10);else if(match35)cabin35(10);else if(trial34)bg34(trial34===1?-1:17);else if(career&&mission===0)backdrop32(1);else if(duel31)view31(duel31===1?9:8);else if(rival30&&shack30.naturalWidth)c.drawImage(shack30,0,0,960,480);else arena23(opponent22(),t,state==='podium'?'full':'battle',B.diablo?.31:.13);if(B.diablo)rect(0,83,960,302,'#75001438')
+if(eagle42)office42();else if(duel40)stage40(1);else if(rex38)stage38(2);else if(trial37)bg36(trial37===3?13:11);else if(bout36)bg36(bout36===1?13:10);else if(match35)cabin75(90-time);else if(trial34)bg34(trial34===1?-1:17);else if(career&&mission===0)backdrop32(1);else if(duel31)view31(duel31===1?9:8);else if(rival30&&shack30.naturalWidth)c.drawImage(shack30,0,0,960,480);else arena23(opponent22(),t,state==='podium'?'full':'battle',B.diablo?.31:.13);if(B.diablo)rect(0,83,960,302,'#75001438')
+if(state==='live'||state==='ko')air75(90-time)
 if(state==='versus'){renderVersus63(t);requestAnimationFrame(draw);return}
 if(state==='retry'){loss63(t);requestAnimationFrame(draw);return}
 if(state==='podium'){renderPodium46(t);requestAnimationFrame(draw);return}
