@@ -1305,13 +1305,14 @@ const gait=stride>.015&&!fly&&!u.attack&&!u.guard&&!u.stun&&!u.cast&&!u.slideTim
 let lift=fly+(u.combo==='sweep'?-12*rush:fly?4*Math.sin(t/63):u.combo?0:u.heavy?rush*47:rush*4)+(!fly?stride*Math.abs(Math.sin(step))*9:0)
 // The articulated birds provide their own lift, leaving the toes on the floor.
 if(gait)gait.lift=lift
-if(u.flash>0){let h=1-u.flash/.24
+if(u.flash>0&&!u.contact74){let h=1-u.flash/.24
 for(let j=0;j<9;j++){let angle=j*2.4;oval(X+sign*83+Math.cos(angle)*h*93,246-fly+Math.sin(angle)*h*75,9*(1-h),5*(1-h),u.blocked?mint:j%2?gold:white)}}
 if(!fly&&(moving||u.heavy&&u.attack))for(let j=0;j<4;j++){let q=(t/360+j/4)%1;oval(X-sign*(43+q*81),356-q*18,13*q,7*q,'#ffdfae88')}
 const camera49=u===A&&fx&&!fx.bolt&&fx.form===0?c.getTransform():null
 if(rex38&&u===B)oval(X+134,361,189,18,'#29184477');else if((!holy&&!wizard)||state!=='rise')oval(u.air?u.x:X,361,103-fly*.27,13-fly*.03,fly?'#29184466':'#50213d99')
 c.save();c.translate(X,359-lift);c.scale(sign,1)
 if(live59){
+ flinch74(u.contact74)
  const landing=u.land?.085*Math.sin(Math.PI*Math.min(1,u.land/.22)):0
  const braced=u.brace59||0
  const brace=(pose===4?.065:.14)*braced
@@ -6982,6 +6983,101 @@ function footwork59(gap,dt){
 }
 
 let noise59
+// Snapshot contact before knockback. Age on the combat clock so pause and hit-stop
+// hold the artwork, and a new fighter starts with no effects from the last round.
+function contact74(u,v,kind,art){
+ const dir=v===B?1:-1
+ const height=kind==='sweep'?25:kind==='dive'?139:kind==='quick'?86:109
+ v.contact74={kind,dir,age:0,x:v.x-dir*Math.min(76,Math.abs(v.x-u.x)*.38),
+  y:359-v.air-height,accent:art?.color}
+ combatSound59(kind,v)
+}
+function flinch74(hit){
+ if(!hit||still60.matches||cfg64.quiet||hit.age>=.2)return
+ const q=hit.age/.2,k=(1-q)**2*Math.cos(q*5)
+ // Local positive X faces the opponent on either side.
+ switch(hit.kind){
+  case 'quick':c.scale(1-.07*k,1+.03*k);break
+  case 'heavy':c.rotate(-.095*k);c.scale(1-.095*k,1+.04*k);break
+  case 'sweep':c.translate(-7*k,-12*k);c.rotate(.15*k);break
+  case 'dive':c.scale(1+.1*k,1-.18*k);break
+  case 'block':c.translate(-5*k,0);break
+ }
+}
+function burst74(hit,t){
+ if(!hit)return
+ const {kind,x,y,dir,accent}=hit
+ const age=hit.age+(state==='ko'?Math.max(0,t-finish60.start)/1000:0)
+ const guard=kind==='block'||kind==='parry'||kind==='ward'
+ const heavy=kind==='heavy'||kind==='dive'||kind==='sweep'
+ const calm=still60.matches||cfg64.quiet
+ const span=heavy&&!calm ? .48 : guard ? .29 : .19
+ if(age>=span)return
+ const color=guard?(kind==='block'?mint:'#a6ebff'):accent|| (heavy?'#ffac3f':'#ffe784')
+ const q=Math.min(1,age/(heavy?.24:span)),grow=calm?.36:1-(1-q)**3
+ c.save();c.translate(x,y);c.scale(dir,1)
+ c.globalAlpha=(1-q)*(cfg64.flash?.52:1)
+ c.lineCap='round'
+ function stroke(path,width){
+  for(const [paint,w] of [['#29163599',width+3],[color,width],[white,width*.37]]){
+   c.strokeStyle=paint;c.lineWidth=w;c.stroke(path)
+  }
+ }
+ if(guard){
+  const radius=22+grow*33
+  const shield=new Path2D()
+  shield.arc(15,0,radius,2.04,4.24)
+  if(kind!=='block'){
+   shield.moveTo(radius,0);shield.arc(0,0,radius,0,Math.PI*2)
+   shield.moveTo(0,-radius-12);shield.lineTo(0,radius+12)
+  }
+  stroke(shield,6)
+ }else if(heavy&&!accent){
+  c.save()
+  if(kind==='dive')c.rotate(1.1)
+  if(kind==='sweep')c.rotate(.12)
+  const marks=kind==='heavy'?3:1
+  for(let i=0;i<marks;i++){
+   const cut=new Path2D(),d=(i-1)*15
+   if(kind==='sweep'){
+    cut.moveTo(-85,7);cut.quadraticCurveTo(0,29,59+grow*45,-57)
+   }else{
+    cut.moveTo(-46+d,39);cut.quadraticCurveTo(2+d,14,27+d+grow*42,-43-grow*17)
+   }
+   stroke(cut,marks===1?8:5)
+  }
+  c.restore()
+ }
+ if(!calm){
+  const count=heavy?10:6
+  for(let i=0;i<count;i++){
+   const a=i*2.4,r=(heavy?72:38)*(1+i%3*.32)
+   c.save();c.rotate(a)
+   const start=10+grow*r,length=(1-q)*r*.46+8
+   c.beginPath();c.moveTo(start,-3);c.lineTo(start+length,0);c.lineTo(start,3)
+   c.closePath();c.fillStyle=i%2?color:white;c.fill()
+   c.restore()
+  }
+ }
+ if(!cfg64.flash)glow49(0,0,heavy?72:43,color+'b0')
+ if(heavy&&!calm&&!accent){
+  const u=age/span
+  c.globalAlpha=Math.min(1,u*10,(1-u)*3)*(cfg64.flash?.64:1)
+  for(let i=0;i<5;i++){
+   c.save()
+   c.translate(u*(i*65-88),u*(204*u-152-(i*41)%109))
+   c.rotate(i*5+u*(i%2?6:-7))
+   const z=.62+i*.105;c.scale(z,z*Math.cos(i+u*5))
+   c.fillStyle=i%2?'#ffe6ad':'#fffaf0';c.strokeStyle='#543047';c.lineWidth=1.2
+   c.beginPath();c.moveTo(-13,0);c.quadraticCurveTo(-6,-9,3,-5)
+   c.lineTo(1,-2);c.lineTo(6,-4);c.quadraticCurveTo(11,-3,14,2)
+   c.quadraticCurveTo(1,8,-13,0);c.fill();c.stroke()
+   c.beginPath();c.moveTo(-17,1);c.quadraticCurveTo(-4,-2,10,1);c.stroke()
+   c.restore()
+  }
+ }
+ c.restore()
+}
 function combatSound59(kind,u){
  if(!ac||muted||pause||state!=='live'||ac.state!=='running')return
  const t=ac.currentTime
@@ -7018,9 +7114,13 @@ function combatSound59(kind,u){
  }
  switch(kind){
   case 'swing':air(450,3600,u.heavy?.24:.13,.105,u.heavy?.12:.06);break
+  case 'parry':air(6400,2100,.13,.17,.002);pitch(2090,2086,.29,.055);break
+  case 'ward':pitch(660,1320,.23,.06);break
+  case 'sweep':air(3700,210,.24,.36,.012);pitch(223,64,.19,.24);break
+  case 'dive':air(1900,100,.22,.35,.002);pitch(140,38,.31,.3);pitch(460,70,.085,.14);break
   case 'block':air(5400,1700,.07,.23,.002);pitch(863,780,.12,.115);pitch(1400,1360,.095,.06);break
-  case 'heavy':air(2450,160,.17,.34,.002);pitch(170,45,.27,.26);pitch(380,76,.095,.12);break
-  case 'quick':air(3600,740,.085,.3,.002);pitch(355,108,.115,.205);break
+  case 'heavy':air(6700,2100,.054,.18,.001);air(2450,160,.17,.34,.002);pitch(170,45,.27,.26);pitch(380,76,.095,.12);break
+  case 'quick':pitch(1280,430,.042,.09);air(3600,740,.085,.3,.002);pitch(355,108,.115,.205);break
  }
 }
 
@@ -7047,16 +7147,16 @@ const art=magic&&!power()?art72():null
 const reach=u.heavy?(art===arts72.wind?730:600):430
 if(magic){fx={art,hit:Math.abs(u.x-v.x)<=reach,air:u.air,form:power(),at:performance.now(),x:u.x+90,y:Math.min(v.x,u.x+reach),bolt:u.heavy};tone(u.heavy?110:580)}
 if(Math.abs(u.x-v.x)>(magic?reach:u.heavy?(career&&u===A&&hero.skills[0]>=2?300:270):222))return
-if(v===A&&A.ward){A.ward=false;A.absorb=.35;tone(988,0,.44);return}
+if(v===A&&A.ward){A.ward=false;A.absorb=.35;contact74(u,v,"ward");tone(988,0,.44);return}
 let smite=magic&&power()===1&&u.heavy
 v.blocked=duel40&&v===B&&B.cast24>0&&!combo||!smite&&combo!=='sweep'&&v.guard&&v.e>=10
 if(v===A&&v.blocked)totals63.blocks++
-if(v===A&&v.blocked&&A.parry60>0&&!A.stun){parry60();return}
+if(v===A&&v.blocked&&A.parry60>0&&!A.stun){contact74(u,v,'parry');parry60();return}
 if(!v.blocked&&u.heavy){freeze60=.052;shake60=.16}
 if(smite||combo==='sweep')v.guard=false
 if(v===B&&v.blocked&&B.ai62?.id==='King Tut'&&B.ai62.phase==='tell')B.ai62.timer=0
 if(u===A&&!v.blocked)totals63.hits++
-combatSound59(v.blocked?'block':u.heavy?'heavy':'quick',v)
+contact74(u,v,v.blocked?'block':combo||(u.heavy?'heavy':'quick'),art)
 if(combo&&!v.blocked){v.cast24=0;v.bind=0}
 if(art===arts72.wind&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+5)
 if(magic&&power()===2&&!u.heavy&&!v.blocked)u.e=Math.min(100,u.e+10)
@@ -7094,6 +7194,7 @@ if(pause)return
 if((trial34===3&&!hero.god34||rival30&&!lit30)&&A.charge===100)return
 for(const k of ['parry60','counter60','lock60'])A[k]=Math.max(0,(A[k]||0)-dt)
 const beforeA=A.h,beforeB=B.h,ward=A.ward,oldA=A.x,oldB=B.x
+for(const u of [A,B])if(u.contact74&&(u.contact74.age+=dt)>=.48)u.contact74=null
 time=Math.max(0,time-dt);A.asc=Math.max(0,A.asc-dt)
 A.cast=Math.max(0,(A.cast||0)-dt);A.absorb=Math.max(0,(A.absorb||0)-dt)
 B.bind=Math.max(0,(B.bind||0)-dt)
@@ -7645,7 +7746,9 @@ if(!career){
  trainer51(opponent51(),899,284,128,true)
  c.restore()
 }
-c.save();camera60(t);camera47();pit24(t);if(rex38&&B.stamp<1.25)rect(0,351,ring47.width,7,cfg64.flash||Math.sin(t/49)>0?gold:white);if(rex38&&B.stamp>6.2)for(let j=0;j<Math.ceil(ring47.width/39);j++)oval(j*39,360-115*(6.5-B.stamp),17,12,"#ffe49593");if(bout36===2)surf36(t);signal62();bird(false,t);bird(true,t);wind29(A,t);aura21(t);element(t);c.restore()
+c.save();camera60(t);camera47();pit24(t);if(rex38&&B.stamp<1.25)rect(0,351,ring47.width,7,cfg64.flash||Math.sin(t/49)>0?gold:white);if(rex38&&B.stamp>6.2)for(let j=0;j<Math.ceil(ring47.width/39);j++)oval(j*39,360-115*(6.5-B.stamp),17,12,"#ffe49593");if(bout36===2)surf36(t);signal62();bird(false,t);bird(true,t);wind29(A,t);aura21(t);element(t)
+if(state==='live'||state==='ko'){burst74(A.contact74,t);burst74(B.contact74,t)}
+c.restore()
 if(t-flockAt<1200)for(let i=0;i<12;i++)guest22((i+2)%15,(t-flockAt)*1.4-i*54,287+i%3*32,.28,t,Math.floor(t/95+i)%2,false)
 battleHUD50(t)
 if(state==='ko')finishText60(t)
