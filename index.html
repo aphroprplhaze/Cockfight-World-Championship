@@ -1202,6 +1202,72 @@ function guard67(u,key,h,t,lit=false){
  c.restore()
 }
 
+// Registration in 240-square atlas coordinates, facing left.
+// Each leg lists left/right bounds, feather line, ankle and optional shank bounds. Inner edges
+// follow the gap between the toes, especially on the two bandaged birds.
+const legs71={
+ dotty:[[0,88,200,222],[88,161,200,222]],
+ mummy:[[14,80,200,216,41,80],[80,140,201,220,80,132]],
+ horus:[[0,70,199,215,33,70],[70,137,201,216,70,122]],
+ sea:[[10,83,198,222],[83,152,199,223]],
+ tide:[[22,92,198,223],[92,162,200,226]],
+ spirit:[[54,95,185,202],[95,130,185,204]],
+ sif:[[54,94,188,208],[94,131,189,209]],
+ maria:[[69,102,195,205],[102,143,195,205]]
+}
+let buffer71
+function walk71(im,key,w,h,gait){
+ // Compose before applying the caller's glow, so no shadows form at the joints.
+ if(!buffer71){
+  buffer71=document.createElement('canvas')
+  buffer71.width=432;buffer71.height=384
+ }
+ const d=buffer71.getContext('2d')
+ d.clearRect(0,0,432,384)
+ d.save();d.scale(1.5,1.5);d.translate(24,16)
+ const {phase,weight}=gait
+ const ghost=key==='spirit'||key==='sif',robe=key==='maria'
+ const fall=Math.cos(phase*2)
+ const bob=weight*(ghost?3:robe?1:2.4)*(fall-1)
+ const nod=weight*(robe?1:4)*Math.sin(phase*2)
+ const reach=(robe?5:ghost?10:Math.min(18,3600/w))*weight
+ function slice(x,y,width,height){
+  d.save();d.beginPath();d.rect(x,y,width,height);d.clip()
+  d.drawImage(im,0,0,240,240);d.restore()
+ }
+ // A planted foot travels backward for half a cycle. The returning
+ // foot lifts and swings forward while the shank stays under the feathers.
+ const legs=legs71[key]
+ for(let j=1;j>=0;j--){
+  const [left,right,top,ankle,lo=left,hi=right]=legs[j]
+  const a=phase+j*Math.PI
+  const swing=Math.max(0,-Math.sin(a))
+  const dx=-Math.cos(a)*reach
+  const dy=-swing*swing*weight*(robe?5:ghost?9:14)
+  d.save()
+  d.translate(dx,dy)
+  slice(left,ankle-1,right-left,241-ankle)
+  d.restore()
+  d.save()
+  d.translate(0,top+bob)
+  d.transform(1,0,dx/(ankle-top),1+(dy-bob)/(ankle-top),0,0)
+  d.translate(0,-top)
+  slice(lo,top-2,hi-lo,ankle-top+3)
+  d.restore()
+ }
+ d.save()
+ d.translate(0,200+bob)
+ d.transform(1,0,-nod/200,1,0,0)
+ d.translate(0,-200)
+ d.beginPath();d.rect(0,0,240,240)
+ for(const [left,right,top,ankle,lo=left,hi=right] of legs){
+  d.rect(lo,top,hi-lo,ankle-top)
+  d.rect(left,ankle,right-left,240-ankle)
+ }
+ d.clip('evenodd');d.drawImage(im,0,0,240,240)
+ d.restore();d.restore()
+ c.drawImage(buffer71,-.6*w,gait.lift-h*256/240,1.2*w,h*256/240)
+}
 function bird(right,t,actor,venueIndex=stage){
 let u=actor||(right?B:A),sign=right?-1:1,rush=u.attack?Math.sin(Math.PI*u.attack/u.duration):0
 let moving=!!u.walk&&!u.attack&&!u.guard&&!u.stun
@@ -1230,7 +1296,11 @@ if((wizard&&u===A)||(u===B&&(u.fused||trial37===2))){
  X-=sign*34*crowd*(1-rush)
 }
 let fly=u.air||0
+const gait=stride>.015&&!fly&&!u.attack&&!u.guard&&!u.stun&&!u.cast&&!u.slideTime&&pose<=1?
+ {phase:live59?u.gait71||0:step,weight:stride*((still60.matches||cfg64.quiet) ? .48 : 1)}:null
 let lift=fly+(u.combo==='sweep'?-12*rush:fly?4*Math.sin(t/63):u.combo?0:u.heavy?rush*47:rush*4)+(!fly?stride*Math.abs(Math.sin(step))*9:0)
+// The articulated birds provide their own lift, leaving the toes on the floor.
+if(gait)gait.lift=lift
 if(u.flash>0){let h=1-u.flash/.24
 for(let j=0;j<9;j++){let angle=j*2.4;oval(X+sign*83+Math.cos(angle)*h*93,246-fly+Math.sin(angle)*h*75,9*(1-h),5*(1-h),u.blocked?mint:j%2?gold:white)}}
 if(!fly&&(moving||u.heavy&&u.attack))for(let j=0;j<4;j++){let q=(t/360+j/4)%1;oval(X-sign*(43+q*81),356-q*18,13*q,7*q,'#ffdfae88')}
@@ -1278,7 +1348,7 @@ const fusedFoe=u===B&&(u.fused||trial37===2)
 if(wizard&&u===A)c.scale(1.32,1.32)
 if(fusedFoe){const z=u.fused?1.2:1.3;c.scale(z,z)}
 const arcade=!career&&state!=='intro'&&state!=='splash'
-if(right&&(arcade&&u===B?arcadeBird51(opponent51(),u.guard?4:pose,t,u.asc):eagle42&&u===B?eagleSprite42(t):rex38&&u===B?beast38(t):trial37&&trial37<3&&u===B?foe37(pose,t):bout36&&u===B?thalassa36(pose,t):trial34>=2&&u===B?foe34(pose,t):u.diablo?(u.fused?hybrid25:inferno24)(u.cast24?5:u.guard?4:pose,t):feathers22(u.guest22??(state==='intro'?11+venueIndex:opponent22()),pose,t))){
+if(right&&(arcade&&u===B?arcadeBird51(opponent51(),u.guard?4:pose,t,u.asc,gait):eagle42&&u===B?eagleSprite42(t):rex38&&u===B?beast38(t):trial37&&trial37<3&&u===B?foe37(pose,t,gait):bout36&&u===B?thalassa36(pose,t,gait):trial34>=2&&u===B?foe34(pose,t,gait):u.diablo?(u.fused?hybrid25:inferno24)(u.cast24?5:u.guard?4:pose,t):feathers22(u.guest22??(state==='intro'?11+venueIndex:opponent22()),pose,t))){
  if(!u.diablo&&!(rex38&&u===B)){
   const id=u.guest22??(state==='intro'?11+venueIndex:opponent22())
   const key=arcade&&u===B?opponent51()[6]:eagle42?'eagle':trial37?'spirit':bout36?'sea':trial34>=2?'egypt':id
@@ -1297,7 +1367,7 @@ if(wizard)wizard20(pose,t)
 else if(holy)saint19(pose,t)
 else if(arcade&&pick!==0){
  const key=f[6]
- arcadeBird51(f,pose,t,u.asc)
+ arcadeBird51(f,pose,t,u.asc,gait)
  if(!(key===2&&u.asc))guard67(u,key,sizes22[key]||204,t,u.asc)
 }
 else if(solar&&solarBird49(u,pose,t)){c.restore();return}
@@ -1359,14 +1429,14 @@ function face51(pair){
  }else if(id<0)actor14(-id,42,168,177)
  else mug22(c,id,0,2,86,82)
 }
-function arcadeBird51(pair,pose,t,lit){
+function arcadeBird51(pair,pose,t,lit,gait=null){
  const kind=pair[6],move=pose===2?1:pose===3||pose===6?2:0
- const h=(move===1?144:204)+3*Math.sin(t/150)
+ const h=(move===1?144:204)+(gait?0:3*Math.sin(t/150))
  c.save()
  if(lit){c.shadowBlur=22;c.shadowColor=gold}
- if(kind==='sea')pic36((lit?6:3)+move,0,0,h,true)
- else if(kind==='spirit')spirit37((lit?3:0)+move,0,0,h,true)
- else if(kind==='egypt'||kind==='dotty')sprite34((kind==='dotty'?9:lit?6:3)+move,0,0,h,true)
+ if(kind==='sea')pic36((lit?6:3)+move,0,0,h,true,gait)
+ else if(kind==='spirit')spirit37((lit?3:0)+move,0,0,h,true,gait)
+ else if(kind==='egypt'||kind==='dotty')sprite34((kind==='dotty'?9:lit?6:3)+move,0,0,h,true,gait)
  else if(kind===2&&lit)inferno24(Math.min(pose,5),t)
  else feathers22(kind,pose<=3?pose:0,t)
  if(lit)for(let k=0;k<10;k++){
@@ -3238,16 +3308,18 @@ function tick37(dt){
  B.asc=Math.max(0,B.asc-dt)
  if(!B.awakened&&(B.h<=B.maxHP*.75||time<=84)){
  B.awakened=true;B.asc=9;[440,554,659,880].forEach((v,k)=>tone(v,k*.11,.4))}}
-function spirit37(id,x,y,h,flip=false){
+function spirit37(id,x,y,h,flip=false,gait=null){
  let im=sprites37[id];if(!im.naturalWidth)return
  let w=h*im.width/im.height
  c.save();c.translate(x,y);if(flip)c.scale(-1,1)
  c.shadowColor=id<3?'#6efffb':'#fff5a8';c.shadowBlur=15
- c.drawImage(im,-w/2,-h,w,h);c.restore()}
-function foe37(pose,t){
+ if(gait)walk71(im,{0:'spirit',3:'sif',6:'maria'}[id],w,h,gait)
+ else c.drawImage(im,-w/2,-h,w,h)
+ c.restore()}
+function foe37(pose,t,gait){
  let id=trial37===2?6:B.asc?3:0
  let move=B.attack?B.heavy?2:1:pose===3?2:0
- spirit37(id+move,0,0,(id===6?251:move===1?147:211)+5*Math.sin(t/155),true);return true}
+ spirit37(id+move,0,0,(id===6?251:move===1?147:211)+(gait?0:5*Math.sin(t/155)),true,gait);return true}
 function render37(t){
  const i=line37,s=Math.max(0,(t-start37)/1000),q=(a,d)=>Math.min(1,Math.max(0,(s-a)/d)),bob=6*Math.sin(t/355)
  const fade=(a,fn)=>{c.save();c.globalAlpha*=a;fn();c.restore()}
@@ -3429,15 +3501,18 @@ function finish36(win,tie){
  save();scene36(hero.athens36)
 }
 function bg36(i){let im=art36[i];if(im.width)c.drawImage(im,0,0,960,480)}
-function pic36(i,x,y,h,flip=false){
+function pic36(i,x,y,h,flip=false,gait=null){
  let im=art36[i];if(!im.width)return
  let w=h*im.width/im.height
- c.save();c.translate(x,y);if(flip)c.scale(-1,1);c.drawImage(im,-w/2,-h,w,h);c.restore()}
-function thalassa36(pose,t){
+ c.save();c.translate(x,y);if(flip)c.scale(-1,1)
+ if(gait)walk71(im,{3:'sea',6:'tide'}[i],w,h,gait)
+ else c.drawImage(im,-w/2,-h,w,h)
+ c.restore()}
+function thalassa36(pose,t,gait){
  let god=bout36===2,attack=pose===2
  c.save()
  if(god){c.shadowColor='#26caff';c.shadowBlur=20}
- pic36((god?6:3)+(attack?1:pose===3?2:0),0,0,(god?222:194)*(attack?.67:1)+3*Math.sin(t/120),true)
+ pic36((god?6:3)+(attack?1:pose===3?2:0),0,0,(god?222:194)*(attack?.67:1)+(gait?0:3*Math.sin(t/120)),true,gait)
  c.restore();return true}
 function tide36(dt){
  B.tide-=dt
@@ -3502,7 +3577,7 @@ function draw36(t){
  }else if(n===2){
  mig(480,j===1?19:18)
  if(j>=2){let dx=j===2?408*(1-q(0,1)):0;kid(136-dx,385,dx>0);smallBird(305-dx,403,.6,t)}
- if(j>=3){let dx=j===3?410*(1-q(0,1)):0;pic36(j===4?1:0,826+dx,385,189);pic36(3,662+dx,398,144)}
+ if(j>=3){let dx=j===3?410*(1-q(0,1)):0;pic36(j===4?1:0,826+dx,385,189);pic36(3,662+dx,398,144,false,dx>0?{phase:-dx*Math.PI/24,weight:Math.min(1,dx/22),lift:0}:null)}
  }else if(n===3){
  let a=j===1?q(.25,1.3):1
  if(a>=.5)bg36(10)
@@ -3886,16 +3961,18 @@ function bg34(i){
  if(i===-1){if(landscape27.width)c.drawImage(landscape27,889,446,883,439,0,0,960,480)}
  else if(im.naturalWidth)c.drawImage(im,0,0,960,480)
 }
-function sprite34(i,x,y,h,flip=false){
+function sprite34(i,x,y,h,flip=false,gait=null){
  let im=art34[i];if(!im.naturalWidth)return
  let w=h*im.width/im.height
  c.save();c.translate(x,y);if(flip)c.scale(-1,1)
- c.drawImage(im,-w/2,-h,w,h);c.restore()
+ if(gait)walk71(im,{3:'mummy',6:'horus',9:'dotty'}[i],w,h,gait)
+ else c.drawImage(im,-w/2,-h,w,h)
+ c.restore()
 }
-function foe34(pose,t){
+function foe34(pose,t,gait){
  let god=trial34===3
  if(god){c.shadowBlur=24;c.shadowColor=gold}
- sprite34((god?6:3)+(pose===2?1:pose===3?2:0),0,0,(god?218:194)*(pose===2?.68:1)+Math.sin(t/126)*3,true)
+ sprite34((god?6:3)+(pose===2?1:pose===3?2:0),0,0,(god?218:194)*(pose===2?.68:1)+(gait?0:Math.sin(t/126)*3),true,gait)
  return true
 }
 function render34(t){
@@ -6628,6 +6705,8 @@ function motion59(u,oldX,dt){
  u.walk=Math.abs(distance)>.001
  const stride=u.walk&&!u.guard
  if(stride)u.step59=((u.step59||0)+Math.min(Math.abs(distance),dt*360)*Math.PI/30)%(2*Math.PI)
+ // Signed distance reverses the foot cycle on backsteps without flipping the bird.
+ if(stride)u.gait71=((u.gait71||0)+Math.sign(distance)*Math.min(Math.abs(distance),dt*360)*Math.PI/30)%(2*Math.PI)
  const ease=1-Math.exp(-dt*22)
  u.run59=(u.run59||0)+(+stride-(u.run59||0))*ease
  u.lean59=(u.lean59||0)+((stride?Math.sign(distance):0)-(u.lean59||0))*ease
